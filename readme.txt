@@ -3,7 +3,7 @@ Contributors: htplugins,hasthemes
 Tags: Contact Form, Elementor, Contact Form 7, Contact Form 7 Widget, Elementor Addons
 Requires at least: 5.0
 Tested up to: 5.7.2
-Stable tag: trunk
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,9 @@ Click here to download [Extensions For Contact form 7](https://wordpress.org/plu
 
 
 == Changelog ==
+
+= Version: 1.0.7 - Date: 12-July-2021 =
+* Added Admin Menu.
 
 = Version: 1.0.6 - Date: 31-May-2021 =
 * Elementor capability tag added.
