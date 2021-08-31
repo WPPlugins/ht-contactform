@@ -1,9 +1,9 @@
 === Contact Form 7 Widget For Elementor Page Builder ===
-Contributors: htplugins
+Contributors: htplugins,hasthemes
 Tags: Contact Form, Elementor, Contact Form 7, Contact Form 7 Widget, Elementor Addons
-Requires at least: 4.4
-Tested up to: 5.5
-Stable tag: 1.0.2
+Requires at least: 5.0
+Tested up to: 5.6
+Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,11 @@ Contact Form 7 Widget is a elementor addons for elementor page bulider. It's Hel
 Is there any feature that you want to get in this plugin? 
 Needs assistance to use this plugin? 
 Feel free to [Contact us](https://htplugins.com/contact-us/)
+
+== Changelog ==
+
+= Version: 1.0.3 - Date: 29-Dec-2020 =
+* Capability With Latest WordPress.
 
 == Installation ==
 This section describes how to install the Contact Form 7 Widget For Elementor Page Builder Plugins for WordPress get it working.

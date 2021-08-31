@@ -1,3 +1,3 @@
 <?php
 // Direct access security
-die();
+wp_die();
