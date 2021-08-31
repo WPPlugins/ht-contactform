@@ -2,7 +2,7 @@
 Contributors: htplugins,hasthemes
 Tags: Contact Form, Elementor, Contact Form 7, Contact Form 7 Widget, Elementor Addons
 Requires at least: 5.0
-Tested up to: 5.7
+Tested up to: 5.7.2
 Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -28,7 +28,28 @@ Is there any feature that you want to get in this plugin?
 Needs assistance to use this plugin? 
 Feel free to [Contact us](https://htplugins.com/contact-us/)
 
+<h3><a href="https://wordpress.org/plugins/extensions-for-cf7/">Contact Form 7 Extensions</a></h3>
+Are you looking for a plugin to help with your Contact Form 7?
+
+Extensions For Contact form 7 is the perfect extension for any WordPress site. It will allow you to create a contact form 7 database, conditional fields, and redirection. This extension is free! Check it out today!
+
+You can now save all of your submissions in one place on your website without having to worry about them going missing or getting lost in the shuffle. With this extension, everything will be organized and easy to find when you need it most. 
+
+<strong>Feature List of Extensions For Contact Form 7:</strong> 
+✔️ Create a contact form 7 database to save CF7 submissions to your WordPress. 
+✔️ Contact form 7 conditional fields.
+✔️ Contact form 7 redirection.
+
+Click here to download [Extensions For Contact form 7](https://wordpress.org/plugins/extensions-for-cf7/) today!
+
+
 == Changelog ==
+
+= Version: 1.0.6 - Date: 31-May-2021 =
+* Elementor capability tag added.
+
+= Version: 1.0.5 - Date: 25-April-2021 =
+* Capability With Latest Elementor Version.
 
 = Version: 1.0.4 - Date: 24-March-2021 =
 * Capability With Latest WordPress.
