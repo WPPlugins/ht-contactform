@@ -1,11 +1,11 @@
 <?php
 /**
- * Plugin Name: Contact Form Widget Elementor
+ * Plugin Name: Contact Form 7 Widget For Elementor Page Builder
  * Description: The Contact Form Widget Elementor is a elementor addons for WordPress.
  * Plugin URI:  https://htplugins.com/
  * Author:      HT Plugins
  * Author URI:  https://profiles.wordpress.org/htplugins/#content-plugins
- * Version:     1.0.3
+ * Version:     1.0.4
  * License:     GPL2
  * License URI:  https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: ht-contactform
@@ -16,7 +16,7 @@ if( ! defined( 'ABSPATH' ) ) exit(); // Exit if accessed directly
 
 if ( ! function_exists('is_plugin_active')) { include_once( ABSPATH . 'wp-admin/includes/plugin.php' ); }
 
-define( 'HTCONTACTFORM_VERSION', '1.0.3' );
+define( 'HTCONTACTFORM_VERSION', '1.0.4' );
 define( 'HTCONTACTFORM_PL_URL', plugins_url( '/', __FILE__ ) );
 define( 'HTCONTACTFORM_PL_PATH', plugin_dir_path( __FILE__ ) );
 

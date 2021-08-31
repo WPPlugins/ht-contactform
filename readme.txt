@@ -2,7 +2,7 @@
 Contributors: htplugins,hasthemes
 Tags: Contact Form, Elementor, Contact Form 7, Contact Form 7 Widget, Elementor Addons
 Requires at least: 5.0
-Tested up to: 5.6
+Tested up to: 5.7
 Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -29,6 +29,9 @@ Needs assistance to use this plugin?
 Feel free to [Contact us](https://htplugins.com/contact-us/)
 
 == Changelog ==
+
+= Version: 1.0.4 - Date: 24-March-2021 =
+* Capability With Latest WordPress.
 
 = Version: 1.0.3 - Date: 29-Dec-2020 =
 * Capability With Latest WordPress.
