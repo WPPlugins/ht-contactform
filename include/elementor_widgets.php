@@ -39,7 +39,7 @@ class HTContactForm_Elementor_Widget extends Widget_Base {
         return $formlist;
     }
 
-    protected function _register_controls() {
+    protected function register_controls() {
 
         $this->start_controls_section(
             'contactform_content',
@@ -113,25 +113,25 @@ class HTContactForm_Elementor_Widget extends Widget_Base {
                     'options' => [
                         'left' => [
                             'title' => __( 'Left', 'ht-contactform' ),
-                            'icon' => 'fa fa-align-left',
+                            'icon' => 'eicon-text-align-left',
                         ],
                         'center' => [
                             'title' => __( 'Center', 'ht-contactform' ),
-                            'icon' => 'fa fa-align-center',
+                            'icon' => 'eicon-text-align-center',
                         ],
                         'right' => [
                             'title' => __( 'Right', 'ht-contactform' ),
-                            'icon' => 'fa fa-align-right',
+                            'icon' => 'eicon-text-align-right',
                         ],
                         'justify' => [
                             'title' => __( 'Justified', 'ht-contactform' ),
-                            'icon' => 'fa fa-align-justify',
+                            'icon' => 'eicon-text-align-justify',
                         ],
                     ],
                     'selectors' => [
                         '{{WRAPPER}} .htcontact-form-wrapper' => 'text-align: {{VALUE}};',
                     ],
-                    'default' => 'center',
+                    'default' => 'left',
                     'separator' =>'before',
                 ]
             );
