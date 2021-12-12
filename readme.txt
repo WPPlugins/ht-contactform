@@ -1,14 +1,14 @@
-=== Contact Form 7 Widget For Elementor Page Builder ===
+=== Contact Form 7 Widget For Elementor Page Builder & Gutenberg Blocks ===
 Contributors: htplugins,hasthemes
-Tags: Contact Form, Elementor, Contact Form 7, Contact Form 7 Widget, Elementor Addons
+Tags: Contact Form, Elementor, Contact Form 7, Contact Form 7 Widget, Gutenberg Blocks
 Requires at least: 5.0
 Tested up to: 5.8
-Stable tag: 1.0.9
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
-Contact Form 7 Widget is a elementor addons for elementor page bulider. It's Help to you easily drag and drop Contact Form 7 forms from a drop down list.
+Contact Form 7 Widget is a elementor addons for elementor page bulider and gutenberg blocks. It's Help to you easily drag and drop Contact Form 7 forms from a drop down list.
 [Required Plugin:  Contact Form 7](https://wordpress.org/plugins/contact-form-7/)
 
 [youtube https://youtu.be/ZRTPsGZnJq4]
@@ -45,6 +45,9 @@ Click here to download [Extensions For Contact form 7](https://wordpress.org/plu
 
 == Changelog ==
 
+= Version: 1.1.0 - Date: 21-Oct-2021 =
+* Added : Gutenberg block for Contact Form 7
+
 = Version: 1.0.9 - Date: 31-Aug-2021 =
 * Compatibility With Elementor Latest Version
 
@@ -68,7 +71,7 @@ Click here to download [Extensions For Contact form 7](https://wordpress.org/plu
 * Capability With Latest WordPress.
 
 == Installation ==
-This section describes how to install the Contact Form 7 Widget For Elementor Page Builder Plugins for WordPress get it working.
+This section describes how to install the Contact Form 7 Widget For Elementor Page Builder and Gutenberg block Plugins for WordPress get it working.
 
 = 1) Install =
 
@@ -85,3 +88,7 @@ This section describes how to install the Contact Form 7 Widget For Elementor Pa
 1. Elementor Addons Content Options
 2. Elementor Addons Styling Options
 3. Front end View
+4. Contact Form  Block
+5. Contact Form selection list
+6. Contact Form style option
+7. Contact Form Front end View
