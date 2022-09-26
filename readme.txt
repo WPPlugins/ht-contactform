@@ -2,8 +2,8 @@
 Contributors: htplugins,hasthemes
 Tags: Contact Form, Elementor, Contact Form 7, Contact Form 7 Widget, Gutenberg Blocks
 Requires at least: 5.0
-Tested up to: 5.9
-Stable tag: 1.1.2
+Tested up to: 6.0
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,8 +45,11 @@ Click here to download [Extensions For Contact form 7](https://wordpress.org/plu
 
 == Changelog ==
 
+= Version: 1.1.3 - Date: 07-June-2022 =
+* Compatibility with latest WordPress version.
+
 = Version: 1.1.2 - Date: 10-Feb-2022 =
-Compatibility with latest WordPress version.
+* Compatibility with latest WordPress version.
 
 = Version: 1.1.1 - Date: 12-Dec-2021 =
 * Solved : Block showing issue in widget block editor
