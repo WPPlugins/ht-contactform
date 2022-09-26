@@ -5,12 +5,12 @@
  * Plugin URI:  https://htplugins.com/
  * Author:      HT Plugins
  * Author URI:  https://profiles.wordpress.org/htplugins/#content-plugins
- * Version:     1.1.3
+ * Version:     1.1.4
  * License:     GPL2
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: ht-contactform
  * Domain Path: /languages
- * Elementor tested up to: 3.6.5
+ * Elementor tested up to: 3.7.7
  * Elementor Pro tested up to: 3.6.2
 */
 
@@ -18,7 +18,7 @@ if( ! defined( 'ABSPATH' ) ) exit(); // Exit if accessed directly
 
 if ( ! function_exists('is_plugin_active')) { include_once( ABSPATH . 'wp-admin/includes/plugin.php' ); }
 
-define( 'HTCONTACTFORM_VERSION', '1.1.3' );
+define( 'HTCONTACTFORM_VERSION', '1.1.4' );
 define( 'HTCONTACTFORM_PL_URL', plugins_url( '/', __FILE__ ) );
 define( 'HTCONTACTFORM_PL_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -78,10 +78,11 @@ function htcontactform_check_contactform_status(){
 
 if ( ( htcontactform_is_plugins_active( 'extension-for-cf7-pro/cf7-extensions-pro.php' ) && is_plugin_inactive( 'extension-for-cf7-pro/cf7-extensions-pro.php' ) ) || ! htcontactform_is_plugins_active( 'extension-for-cf7-pro/cf7-extensions-pro.php' ) ){
     include( HTCONTACTFORM_PL_PATH.'include/dashboard.php' );
-}else{
-    include( HTCONTACTFORM_PL_PATH.'include/recommended-plugins/class.recommended-plugins.php' );
-    include( HTCONTACTFORM_PL_PATH.'include/recommended-plugins/recommended-plugins.php' );
 }
+
+include( HTCONTACTFORM_PL_PATH.'include/recommended-plugins/class.recommended-plugins.php' );
+include( HTCONTACTFORM_PL_PATH.'include/recommended-plugins/recommended-plugins.php' );
+
 
 function htcontactform_redirection_page( $plugin ){
     if( plugin_basename( __FILE__ ) == $plugin ){
