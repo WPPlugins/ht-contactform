@@ -5,12 +5,12 @@
  * Plugin URI:  https://htplugins.com/
  * Author:      HT Plugins
  * Author URI:  https://profiles.wordpress.org/htplugins/#content-plugins
- * Version:     1.1.4
+ * Version:     1.1.5
  * License:     GPL2
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: ht-contactform
  * Domain Path: /languages
- * Elementor tested up to: 3.7.7
+ * Elementor tested up to: 3.8.0
  * Elementor Pro tested up to: 3.6.2
 */
 
@@ -18,7 +18,7 @@ if( ! defined( 'ABSPATH' ) ) exit(); // Exit if accessed directly
 
 if ( ! function_exists('is_plugin_active')) { include_once( ABSPATH . 'wp-admin/includes/plugin.php' ); }
 
-define( 'HTCONTACTFORM_VERSION', '1.1.4' );
+define( 'HTCONTACTFORM_VERSION', '1.1.5' );
 define( 'HTCONTACTFORM_PL_URL', plugins_url( '/', __FILE__ ) );
 define( 'HTCONTACTFORM_PL_PATH', plugin_dir_path( __FILE__ ) );
 
