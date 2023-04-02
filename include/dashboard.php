@@ -27,7 +27,7 @@ function htcontactform_add_menu(){
     global $submenu;
 
     $menu_parent_hook = add_menu_page(
-        esc_html__( 'HT Contact Form', 'ht-contactform' ), 
+        esc_html__( 'HT Contact Form', 'ht-contactform' ),
         esc_html__( 'HT Contact Form', 'ht-contactform' ), 
         'manage_options',
         'htcontact-form',

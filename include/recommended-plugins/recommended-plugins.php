@@ -101,7 +101,7 @@ if( class_exists('Hasthemes\HTContact_Form\Recommended_Plugins') ){
             array(
                 'slug'      => 'wc-multi-currency',
                 'location'  => 'wcmilticurrency.php',
-                'name'      => esc_html__( 'Multi Currency', 'docus' )
+                'name'      => esc_html__( 'Multi Currency', 'ht-contactform' )
             )
         )
 

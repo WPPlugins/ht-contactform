@@ -20,8 +20,8 @@
     var PluginInstallManager = {
 
         init: function(){
-            $( document ).on('click','.htrp-install-now', PluginInstallManager.installNow );
-            $( document ).on('click','.htrp-activate-now', PluginInstallManager.activatePlugin);
+            $( document ).on('click','.install-now', PluginInstallManager.installNow );
+            $( document ).on('click','.activate-now', PluginInstallManager.activatePlugin);
             $( document ).on('wp-plugin-install-success', PluginInstallManager.installingSuccess);
             $( document ).on('wp-plugin-install-error', PluginInstallManager.installingError);
             $( document ).on('wp-plugin-installing', PluginInstallManager.installingProcess);
@@ -71,6 +71,7 @@
                 slug: $plugindata['slug']
             });
 
+
         },
 
         /**
@@ -92,6 +93,7 @@
                     data: {
                         action   : htrp_params.text_domain+'_ajax_plugin_activation',
                         location : $plugindata['location'],
+                        nonce    : htrp_params.nonce
                     },
                 } ).done( function( result ) {
                     if ( result.success ) {
@@ -131,6 +133,7 @@
                 data: {
                     action   : htrp_params.text_domain+'_ajax_plugin_activation',
                     location : $plugindata['location'],
+                    nonce    : htrp_params.nonce
                 },
             }).done( function( response ) {
                 if ( response.success ) {

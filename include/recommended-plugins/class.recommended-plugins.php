@@ -127,15 +127,16 @@ class Recommended_Plugins {
         if( $this->hook_suffix ){
             if( $this->hook_suffix == $hook_suffix ){
                 add_thickbox();
-                wp_enqueue_script( 'htrp-plugin-install-manager', $this->assets_url . '/js/plugins_install_manager.js', array('jquery','wp-util', 'updates'), '1.0.0', true );
+                wp_enqueue_script( 'htrp-plugin-install-manager', $this->assets_url . '/js/plugins_install_manager.js', array('jquery','wp-util', 'updates'), '1.1.6', true );
             }
         } else {
             add_thickbox();
-            wp_enqueue_script( 'htrp-plugin-install-manager', $this->assets_url . '/js/plugins_install_manager.js', array('jquery','wp-util', 'updates'), '1.0.0', true );
+            wp_enqueue_script( 'htrp-plugin-install-manager', $this->assets_url . '/js/plugins_install_manager.js', array('jquery','wp-util', 'updates'), '1.1.6', true );
         }
 
         $localize_vars['ajaxurl'] = admin_url('admin-ajax.php');
         $localize_vars['text_domain'] = sanitize_title_with_dashes( $this->text_domain );
+        $localize_vars['nonce'] = wp_create_nonce('ht-contactform-nonce');
         $localize_vars['buttontxt'] = array(
             'buynow'     => esc_html__( 'Buy Now', $this->text_domain ),
             'preview'    => esc_html__( 'Preview', $this->text_domain ),
@@ -163,7 +164,7 @@ class Recommended_Plugins {
         if ( ! function_exists('plugins_api') ){ include_once( ABSPATH . 'wp-admin/includes/plugin-install.php' ); }
 
         $htplugins_plugin_list = $this->get_plugins();
-        $palscode_plugin_list  = $this->get_plugins( 'moveaddons' );
+        $palscode_plugin_list  = $this->get_plugins( 'palscode' );
 
         $plugin_list = array_merge( $htplugins_plugin_list, $palscode_plugin_list );
 
@@ -302,7 +303,7 @@ class Recommended_Plugins {
                                                         echo '<a class="button button-primary" href="'.esc_url( $details_link ).'" target="'.esc_attr( $target ).'">'.esc_html__( 'Buy Now', $this->text_domain ).'</a>';
                                                     }else{
                                                 ?>
-                                                    <button class="<?php echo $button_classes; ?>" data-pluginopt='<?php echo wp_json_encode( $data ); ?>'><?php echo $button_text; ?></button>
+                                                    <button class="<?php echo esc_attr($button_classes); ?>" data-pluginopt='<?php echo wp_json_encode( $data ); ?>'><?php echo $button_text; ?></button>
                                                     
                                                 <?php } ?>
                                             </div>
@@ -403,34 +404,37 @@ class Recommended_Plugins {
      * @return [JSON]
      */
     public function plugin_activation() {
+        $nonce = sanitize_text_field($_POST['nonce']);
+        if(wp_verify_nonce($nonce, 'ht-contactform-nonce')) {
 
-        if ( ! current_user_can( 'install_plugins' ) || ! isset( $_POST['location'] ) || ! $_POST['location'] ) {
-            wp_send_json_error(
+            if ( ! current_user_can( 'install_plugins' ) || ! isset( $_POST['location'] ) || ! sanitize_text_field($_POST['location']) ) {
+                wp_send_json_error(
+                    array(
+                        'success' => false,
+                        'message' => esc_html__( 'Plugin Not Found', $this->text_domain ),
+                    )
+                );
+            }
+
+            $plugin_location = ( isset( $_POST['location'] ) ) ? sanitize_text_field( $_POST['location'] ) : '';
+            $activate    = activate_plugin( $plugin_location, '', false, true );
+
+            if ( is_wp_error( $activate ) ) {
+                wp_send_json_error(
+                    array(
+                        'success' => false,
+                        'message' => $activate->get_error_message(),
+                    )
+                );
+            }
+
+            wp_send_json_success(
                 array(
-                    'success' => false,
-                    'message' => esc_html__( 'Plugin Not Found', $this->text_domain ),
+                    'success' => true,
+                    'message' => esc_html__( 'Plugin Successfully Activated', $this->text_domain ),
                 )
             );
         }
-
-        $plugin_location = ( isset( $_POST['location'] ) ) ? esc_attr( $_POST['location'] ) : '';
-        $activate    = activate_plugin( $plugin_location, '', false, true );
-
-        if ( is_wp_error( $activate ) ) {
-            wp_send_json_error(
-                array(
-                    'success' => false,
-                    'message' => $activate->get_error_message(),
-                )
-            );
-        }
-
-        wp_send_json_success(
-            array(
-                'success' => true,
-                'message' => esc_html__( 'Plugin Successfully Activated', $this->text_domain ),
-            )
-        );
 
     }
 }
