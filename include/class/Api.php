@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Load general WP action hook
  */
 class Api {
+    
+    // Declare the property $namespace.
+    private $namespace;
 
 	/**
 	 * The Constructor.

@@ -1,10 +1,6 @@
 <?php
 namespace Elementor;
 
-// Elementor Classes
-use Elementor\Core\Schemes\Color as Scheme_Color;
-use Elementor\Core\Schemes\Typography as Scheme_Typography;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 class HTContactForm_Elementor_Widget extends Widget_Base {
@@ -193,7 +189,6 @@ class HTContactForm_Elementor_Widget extends Widget_Base {
                 Group_Control_Typography::get_type(),
                 [
                     'name' => 'contactform_input_box_typography',
-                    'scheme' => Scheme_Typography::TYPOGRAPHY_1,
                     'selector' => '{{WRAPPER}} .wpcf7-form .wpcf7-form-control-wrap input[type*="text"], {{WRAPPER}} .wpcf7-form .wpcf7-form-control-wrap input[type*="email"], {{WRAPPER}} .wpcf7-form .wpcf7-form-control-wrap input[type*="url"], {{WRAPPER}} .wpcf7-form .wpcf7-form-control-wrap input[type*="number"], {{WRAPPER}} .wpcf7-form .wpcf7-form-control-wrap input[type*="tel"], {{WRAPPER}} .wpcf7-form .wpcf7-form-control-wrap input[type*="date"], {{WRAPPER}} .wpcf7-form .wpcf7-form-control-wrap .wpcf7-select',
                 ]
             );
@@ -354,7 +349,6 @@ class HTContactForm_Elementor_Widget extends Widget_Base {
                 Group_Control_Typography::get_type(),
                 [
                     'name' => 'contactform_textarea_box_typography',
-                    'scheme' => Scheme_Typography::TYPOGRAPHY_1,
                     'selector' => '{{WRAPPER}} .wpcf7-form .wpcf7-form-control-wrap textarea',
                 ]
             );
@@ -467,7 +461,6 @@ class HTContactForm_Elementor_Widget extends Widget_Base {
                 Group_Control_Typography::get_type(),
                 [
                     'name' => 'contactform_label_typography',
-                    'scheme' => Scheme_Typography::TYPOGRAPHY_1,
                     'selector' => '{{WRAPPER}} .htcontact-form-wrapper form.wpcf7-form label',
                 ]
             );
@@ -562,7 +555,6 @@ class HTContactForm_Elementor_Widget extends Widget_Base {
                         Group_Control_Typography::get_type(),
                         [
                             'name' => 'input_submit_typography',
-                            'scheme' => Scheme_Typography::TYPOGRAPHY_1,
                             'selector' => '{{WRAPPER}} .wpcf7-form .wpcf7-submit',
                         ]
                     );
