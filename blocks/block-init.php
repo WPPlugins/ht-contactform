@@ -50,24 +50,26 @@ class Contactform_Block
 	 * Block assets.
 	 */
 	public function block_assets() {
-
-		$dependencies = require_once( HTCONTACTFORM_BLOCK_PATH . '/build/htcontactform-block.asset.php' );
-
-		wp_enqueue_script(
-		    'ht-contactform-blocks',
-		    HTCONTACTFORM_BLOCK_URL . '/build/htcontactform-block.js',
-		    $dependencies['dependencies'],
-		    $dependencies['version'],
-		    true
-		);
-
 		wp_enqueue_style(
-		    'ht-contactform-block-style',
-		    HTCONTACTFORM_BLOCK_URL . '/src/assets/css/style-index.css',
-		    array(),
-		    HTCONTACTFORM_VERSION
+			'ht-contactform-block-style',
+			HTCONTACTFORM_BLOCK_URL . '/src/assets/css/style-index.css',
+			array(),
+			HTCONTACTFORM_VERSION
 		);
+	}
 
+	/**
+	 * Block editor assets.
+	 */
+	public function block_editor_assets() {
+		$dependencies = require_once( HTCONTACTFORM_BLOCK_PATH . '/build/htcontactform-block.asset.php' );
+		wp_enqueue_script(
+			'ht-contactform-blocks',
+			HTCONTACTFORM_BLOCK_URL . '/build/htcontactform-block.js',
+			$dependencies['dependencies'],
+			$dependencies['version'],
+			true
+		);
 		wp_localize_script(
 			'ht-contactform-blocks',
 			'htcontactdata',
@@ -77,13 +79,6 @@ class Contactform_Block
 				'security' 			=> wp_create_nonce('htcontactform-nonce'),
 			]
 		);
-
-	}
-
-	/**
-	 * Block editor assets.
-	 */
-	public function block_editor_assets() {
 		wp_enqueue_style( 'ht-contactform-block-editor-style', HTCONTACTFORM_BLOCK_URL . '/src/assets/css/editor-style.css', false, HTCONTACTFORM_VERSION, 'all' );
 	}
 
