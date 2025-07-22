@@ -1,5 +1,5 @@
 <?php
-namespace HTContactFormAdmin\Includes\Integrations;
+namespace HTContactForm\Integrations;
 
 use HTContactFormAdmin\Includes\Services\Helper;
 use MailchimpMarketing\ApiClient as MailchimpApiClient;

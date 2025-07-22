@@ -1,5 +1,5 @@
 <?php
-namespace HTContactFormAdmin\Includes\Integrations;
+namespace HTContactForm\Integrations;
 
 use HTContactFormAdmin\Includes\Services\Helper;
 use HTContactFormAdmin\Includes\Api\Endpoints\Integrations\ActiveCampaign as ActiveCampaignEndpoint;

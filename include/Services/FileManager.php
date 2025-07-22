@@ -1,5 +1,5 @@
 <?php
-namespace HTContactFormAdmin\Includes\Services;
+namespace HTContactForm\Services;
 
 /**
  * FileManager class
@@ -47,8 +47,9 @@ class FileManager {
         // Set up upload directories
         $upload_dir = wp_upload_dir();
         $this->dir = $upload_dir['basedir'] . '/ht_form';
-
-        // Schedule cleanup
+        
+        // Schedule cleanup for temporary files
+        add_action('init', [$this, 'schedule_cleanup']);
         add_action('ht_form_temp_files_cleanup', [$this, 'cleanup_temp_files']);
 
         // Create directories on initialization
@@ -75,7 +76,7 @@ class FileManager {
         // Process the file
         $filename = $this->process_filename($file['name']);
         $file_path = "{$destination}/$filename";
-        
+
         // File type validation check
         $validate = wp_check_filetype( $filename );
         if ($validate['type'] === false) {
@@ -149,7 +150,6 @@ class FileManager {
                 'message' => $error_message
             ];
         }
-
         return ['valid' => true];
     }
 

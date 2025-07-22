@@ -3,7 +3,7 @@
  * Frontend Form Fields Handler
  */
 
-namespace HTContactFormAdmin\Includes\UI;
+namespace HTContactForm\UI;
 
 // If this file is accessed directly, abort.
 if (!defined('ABSPATH')) {

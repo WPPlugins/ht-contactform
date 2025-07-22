@@ -1,13 +1,16 @@
 <?php
 
-namespace HTContactFormAdmin\Includes;
+namespace HTContactForm;
 
 use HTContactFormAdmin\Includes\Services\Webhook;
-use HTContactFormAdmin\Includes\Integrations\Mailchimp;
-use HTContactFormAdmin\Includes\Integrations\Slack;
-use HTContactFormAdmin\Includes\Integrations\Discord;
-use HTContactFormAdmin\Includes\Integrations\ActiveCampaign;
-use HTContactFormAdmin\Includes\Integrations\MailerLite;
+use HTContactForm\Integrations\Mailchimp;
+use HTContactForm\Integrations\Slack;
+use HTContactForm\Integrations\Discord;
+use HTContactForm\Integrations\ActiveCampaign;
+use HTContactForm\Integrations\MailerLite;
+use HTContactForm\Integrations\Zapier;
+use HTContactForm\Integrations\SupportGenix;
+use HTContactForm\Integrations\ConstantContact;
 
 /**
  * Integrations Class
@@ -60,7 +63,11 @@ class Integrations {
         $this->discord($form, $form_data, $meta);
         $this->activecampaign($form, $form_data, $meta);
         $this->mailerlite($form, $form_data, $meta);
-        
+        $this->zapier($form, $form_data, $meta);
+        if(class_exists('Apbd_wps_ht_contact_form')) {
+            $this->supportgenix($form, $form_data, $meta);
+        }
+        $this->constantcontact($form, $form_data, $meta);
         // Allow other integrations to be processed
         do_action('ht_form/process_custom_integrations', $form, $form_data, $meta);
     }
@@ -206,7 +213,7 @@ class Integrations {
 
 
     /**
-     * Send data to Slack
+     * Send data to Discord
      * 
      * @param array $form Form configuration
      * @param array $form_data Submitted form data
@@ -339,6 +346,136 @@ class Integrations {
         } catch (\Exception $e) {
             error_log(sprintf(
                 'HT Contact Form MailerLite Exception (Form ID: %s): %s',
+                $form['id'] ?? 'unknown',
+                $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Send data to Zapier
+     * 
+     * @param array $form Form configuration
+     * @param array $form_data Submitted form data
+     * @param array $meta Entry metadata
+     * @return void
+     */
+    public function zapier($form, $form_data, $meta) {
+        try {
+            if (empty($this->integrations_settings) || empty($form['id'])) {
+                return;
+            }
+            
+            // Check if Zapier integration is enabled globally
+            if (empty($this->integrations_settings['zapier']['enabled'])) {
+                return;
+            }
+            
+            // Get form-specific integrations
+            $integration_list = $this->get_form_integrations($form['id'], 'zapier');
+            if (empty($integration_list)) {
+                return;
+            }
+            
+            // Process each Zapier integration
+            $zapier = Zapier::get_instance($form, $form_data, $meta);
+            foreach ($integration_list as $integration) {
+                $result = $zapier->send((object) $integration);
+                if (is_wp_error($result)) {
+                    error_log(sprintf(
+                        'HT Contact Form Zapier Error (Form ID: %s): %s',
+                        $form['id'],
+                        $result->get_error_message()
+                    ));
+                }
+            }
+        } catch (\Exception $e) {
+            error_log(sprintf(
+                'HT Contact Form Zapier Exception (Form ID: %s): %s',
+                $form['id'] ?? 'unknown',
+                $e->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Send data to SupportGenix
+     * 
+     * @param array $form Form configuration
+     * @param array $form_data Submitted form data
+     * @param array $meta Entry metadata
+     * @return void
+     */
+    public function supportgenix($form, $form_data, $meta) {
+        try {
+            if (empty($this->integrations_settings) || empty($form['id'])) {
+                return;
+            }
+            
+            // Check if SupportGenix integration is enabled globally
+            if (empty($this->integrations_settings['supportgenix']['enabled'])) {
+                return;
+            }
+            
+            // Get form-specific integrations
+            $integration_list = $this->get_form_integrations($form['id'], 'supportgenix');
+            if (empty($integration_list)) {
+                return;
+            }
+            
+            // Process each SupportGenix integration
+            $supportgenix = new SupportGenix($form, $form_data, $meta);
+            foreach ($integration_list as $integration) {
+                $result = $supportgenix->send((object) $integration);
+                if (is_wp_error($result)) {
+                    error_log(sprintf(
+                        'HT Contact Form SupportGenix Error (Form ID: %s): %s',
+                        $form['id'],
+                        $result->get_error_message()
+                    ));
+                }
+            }
+        } catch (\Exception $e) {
+            error_log(sprintf(
+                'HT Contact Form SupportGenix Exception (Form ID: %s): %s',
+                $form['id'] ?? 'unknown',
+                $e->getMessage()
+            ));
+        }
+    }
+
+    public function constantcontact($form, $form_data, $meta) {
+        try {
+            if (empty($this->integrations_settings) || empty($form['id'])) {
+                return;
+            }
+            
+            // Check if ConstantContact integration is enabled globally
+            if (empty($this->integrations_settings['constantcontact']['enabled'])) {
+                return;
+            }
+            
+            // Get form-specific integrations
+            $integration_list = $this->get_form_integrations($form['id'], 'constantcontact');
+            if (empty($integration_list)) {
+                return;
+            }
+            
+            // Process each ConstantContact integration
+            $constantcontact = new ConstantContact($form, $form_data, $meta);
+            foreach ($integration_list as $integration) {
+                $result = $constantcontact->subscribe((object) $integration);
+                if (is_wp_error($result)) {
+                    error_log(sprintf(
+                        'HT Contact Form ConstantContact Error (Form ID: %s): %s',
+                        $form['id'],
+                        $result->get_error_message()
+                    ));
+                }
+            }
+        } catch (\Exception $e) {
+            error_log(sprintf(
+                'HT Contact Form Zapier Exception (Form ID: %s): %s',
                 $form['id'] ?? 'unknown',
                 $e->getMessage()
             ));

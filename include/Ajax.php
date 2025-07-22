@@ -1,7 +1,7 @@
 <?php
-namespace HTContactFormAdmin\Includes;
+namespace HTContactForm;
 
-use HTContactFormAdmin\Includes\Services\FileManager;
+use HTContactForm\Services\FileManager;
 
 /**
  * Ajax class
@@ -46,8 +46,6 @@ class Ajax {
         // Upload handler for temporary files
         add_action('wp_ajax_ht_form_temp_file_upload', [$this, 'temp_file_upload']);
         add_action('wp_ajax_nopriv_ht_form_temp_file_upload', [$this, 'temp_file_upload']);
-        // Schedule cleanup for temporary files
-        add_action('init', [$this->file_manager, 'schedule_cleanup']);
         // Delete handler for temporary files
         add_action('wp_ajax_ht_form_temp_file_delete', [$this, 'temp_file_delete']);
         add_action('wp_ajax_nopriv_ht_form_temp_file_delete', [$this, 'temp_file_delete']);

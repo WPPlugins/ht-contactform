@@ -1,17 +1,17 @@
 <?php
 
-namespace HTContactFormAdmin\Includes\Integrations;
+namespace HTContactForm\Integrations;
 
 use HTContactFormAdmin\Includes\Services\Helper;
 use WP_Error;
 use WP_REST_Response;
 
 /**
- * Discord Class
+ * Slack Class
  * 
- * Handles discord functionality for sending form data to external services.
+ * Handles slack functionality for sending form data to external services.
  */
-class Discord {
+class Slack {
     //-------------------------------------------------------------------------
     // PROPERTIES
     //-------------------------------------------------------------------------
@@ -75,20 +75,20 @@ class Discord {
     /**
      * Send data to webhook
      * 
-     * @param object $discord Discord configuration object
+     * @param object $slack Slack configuration object
      * @return WP_Error|WP_REST_Response Whether the webhook request was sent successfully or WP_Error on failure
      */
-    public function send($discord) {
+    public function send($slack) {
         // Check if webhooks are enabled for this form
-        if (empty($discord->enabled) || empty($discord->url)) {
-            error_log("HT Contact Form Discord Error: Discord webhook is not enabled or URL is missing");
-            return new WP_Error('discord_error', 'Discord webhook is not enabled or URL is missing');
+        if (empty($slack->enabled) || empty($slack->url)) {
+            error_log("HT Contact Form Slack Error: Slack webhook is not enabled or URL is missing");
+            return new WP_Error('slack_error', 'Slack webhook is not enabled or URL is missing');
         }
 
-        $discord_url = esc_url_raw($discord->url);
-        if (empty($discord_url)) {
-            error_log("HT Contact Form Discord Error: Invalid Discord webhook URL");
-            return new WP_Error('discord_error', 'Invalid Discord webhook URL');
+        $slack_url = esc_url_raw($slack->url);
+        if (empty($slack_url)) {
+            error_log("HT Contact Form Slack Error: Invalid Slack webhook URL");
+            return new WP_Error('slack_error', 'Invalid Slack webhook URL');
         }
 
         // Add custom HTTP headers
@@ -97,10 +97,10 @@ class Discord {
         ];
 
         // Prepare data to send in webhook
-        $data = $this->prepare_data($discord);
+        $data = $this->prepare_data($slack);
         
         // Send the webhook request
-        $response = wp_remote_post($discord_url, [
+        $response = wp_remote_post($slack_url, [
             'method'      => 'POST',
             'timeout'     => 30,
             'redirection' => 5,
@@ -113,30 +113,30 @@ class Discord {
         // Check for errors
         if (is_wp_error($response)) {
             $error_message = sprintf(
-                __('Discord webhook error: %s', 'ht-contactform'),
+                __('Slack webhook error: %s', 'ht-contactform'),
                 $response->get_error_message()
             );
-            error_log("HT Contact Form Discord Error: $error_message");
-            do_action('ht_form/discord_integration_result', $response, 'failed', $error_message);
-            return new WP_Error('discord_error', $error_message);
+            error_log("HT Contact Form Slack Error: $error_message");
+            do_action('ht_form/slack_integration_result', $response, 'failed', $error_message);
+            return new WP_Error('slack_error', $error_message);
         }
         $response_code = wp_remote_retrieve_response_code($response);
         if ($response_code < 200 || $response_code >= 300) {
             $error_message = sprintf(
-                __('Discord webhook returned error code: %s', 'ht-contactform'),
+                __('Slack webhook returned error code: %s', 'ht-contactform'),
                 $response_code
             );
-            error_log("HT Contact Form Discord Error: $error_message");
-            do_action('ht_form/discord_integration_result', $response, 'failed', $error_message);
-            return new WP_Error('discord_error', $error_message);
+            error_log("HT Contact Form Slack Error: $error_message");
+            do_action('ht_form/slack_integration_result', $response, 'failed', $error_message);
+            return new WP_Error('slack_error', $error_message);
         }
 
 
         // Trigger hooks for external tracking
-        do_action('ht_form/discord_integration_result', $response, 'success', 'Discord notification sent successfully');
+        do_action('ht_form/slack_integration_result', $response, 'success', 'Slack notification sent successfully');
 
         return new WP_REST_Response([
-            'message' => 'Discord notification sent successfully',
+            'message' => 'Slack notification sent successfully',
             'response' => $response,
         ], 200);
     }
@@ -144,10 +144,10 @@ class Discord {
     /**
      * Prepare data for webhook
      * 
-     * @param object $discord Discord configuration object
+     * @param object $slack Slack configuration object
      * @return array Data to send in webhook
      */
-    private function prepare_data($discord) {
+    private function prepare_data($slack) {
         $form_title = $this->form['title'] ?? __('Unknown Form', 'ht-contactform');
         $text = sprintf(__('New entry submitted on %s', 'ht-contactform'), $form_title);
         // Create a proper admin URL to the form entries
@@ -163,16 +163,15 @@ class Discord {
         );
         
         $data = [
-            'content' => $text,
-            'embeds' => [
+            'text' => $text,
+            'attachments' => [
                 [
-                    'color'       => hexdec('3F9EFF'),
+                    'color'       => '#2eb886',
                     'title'       => sprintf(__('Form: %s', 'ht-contactform'), $form_title),
-                    'url'         => $entries_url,
-                    'fields'      => $this->prepare_fields_data($discord),
-                    'footer'      => [
-                        'text' => $discord->footer ?? ''
-                    ],
+                    'title_link'  => $entries_url,
+                    'fields'      => $this->prepare_fields_data($slack),
+                    'footer'      => $slack->footer ?? '',
+                    'ts'          => time(),
                 ]
             ],
         ];
@@ -180,21 +179,21 @@ class Discord {
         $data = array_filter($data);
 
         // Allow customizing webhook data
-        return apply_filters('ht_form/discord_data', $data, $this->form, $this->form_data);
+        return apply_filters('ht_form/slack_data', $data, $this->form, $this->form_data);
     }
 
     /**
-     * Prepare fields data for Discord message
+     * Prepare fields data for Slack message
      * 
-     * @param object $discord Discord configuration object
-     * @return array Array of field data for Discord
+     * @param object $slack Slack configuration object
+     * @return array Array of field data for Slack
      */
-    public function prepare_fields_data($discord) {
+    public function prepare_fields_data($slack) {
         $fields = [];
         
         // Selected fields mode
-        if (isset($discord->fields) && !empty($discord->fields)) {
-            foreach ($discord->fields as $field) {
+        if (isset($slack->fields) && !empty($slack->fields)) {
+            foreach ($slack->fields as $field) {
                 $label = $this->helper->get_field_admin_label($this->fields, $field);
                 $field_type = $this->helper->get_field_type($this->fields, $field);
                 $value = $this->form_data[$field] ?? '';
@@ -207,9 +206,9 @@ class Discord {
 
                 if($value && $label) {
                     $fields[] = [
-                        'name' => $label,
+                        'title' => $label,
                         'value' => sanitize_text_field($value),
-                        'inline' => true,
+                        'short' => true,
                     ];
                 }
             }

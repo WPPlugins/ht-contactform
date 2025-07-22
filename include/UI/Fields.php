@@ -3,7 +3,7 @@
  * Frontend Form Fields Handler
  */
 
-namespace HTContactFormAdmin\Includes\UI;
+namespace HTContactForm\UI;
 
 use HTContactFormAdmin\Includes\Services\Helper;
 
@@ -132,33 +132,43 @@ class Fields {
      * @param string $field_type Field type
      * @param string $field_id Field ID
      * @param array $settings Field settings
+     * @param bool $allow_condition Allow condition attribute
      * @return string
      */
-    public function render_field($classes, $field_type, $field_id, $settings) {
+    public function render_field($classes, $field_type, $field_id, $settings, $allow_condition = true) {
         $help_message_pos = $this->global_settings['layout']['help_message_placement'] ?? 'below_input_element';
         if (!empty($settings['help_message_position'])) {
             $help_message_pos = sanitize_text_field($settings['help_message_position']);
         }
         $error_message_placement = $this->global_settings['layout']['error_message_placement'] ?? 'below_input_element';
+
+        $allow_conditional_match = null;
+        $conditional_logic = null;
+        if(!empty($settings['enable_condition']) && $allow_condition) {
+            $conditional_match = $settings['conditional_match'];
+            $conditional_logic = json_encode($settings['conditional_logic']);
+        }
         return sprintf(
-            '<div data-id="%1$s" class="%2$s">
+            '<div data-id="%1$s" class="%2$s" %3$s %4$s>
                 <div class="ht-form-elem-inner">
                     <div class="ht-form-elem-head">
-                        %3$s
-                        %4$s
                         %5$s
-                    </div>
-                    <div class="ht-form-elem-content">
                         %6$s
                         %7$s
+                    </div>
+                    <div class="ht-form-elem-content">
                         %8$s
+                        %9$s
+                        %10$s
                     </div>
                 </div>
-                %9$s
-                %10$s
+                %11$s
+                %12$s
             </div>',
             esc_attr($field_id),
             implode(' ', array_filter($classes)),
+            !empty($settings['enable_condition']) && $allow_condition ? "data-condition-match=" . esc_attr($conditional_match) : '',
+            !empty($settings['enable_condition']) && $allow_condition ? "data-condition-logic=" . esc_attr($conditional_logic) : '',
             !empty($settings['label']) ? $this->field_label($field_id, $settings) : '',
             $help_message_pos === 'next_to_label' ? $this->field_message_tooltip($settings) : '',
             $error_message_placement === 'below_label'? '<span class="ht-form-elem-error"></span>' :'',
@@ -299,7 +309,7 @@ class Fields {
             $settings['help_message'] = $settings['names']['simple']['message'];
             $settings['required'] = $settings['names']['simple']['required'];
             $settings['required_message'] = $settings['names']['simple']['required_message'];
-            $names[] = $this->render_field($wrapper_classes, 'input', "{$field_id}_simple", $settings);
+            $names[] = $this->render_field($wrapper_classes, 'input', "{$field_id}_simple", $settings, false);
         }
 
         if($settings['name_format'] === 'first_last' || $settings['name_format'] === 'first_middle_last') {
@@ -311,7 +321,7 @@ class Fields {
             $first['required'] = $settings['names']['first_name']['required'];
             $first['required_message'] = $settings['names']['first_name']['required_message'];
             $first['name_attribute'] = $settings['name_attribute'] . '[first_name]';
-            $names[] = $this->render_field($wrapper_classes, 'input', "{$field_id}_first_name", array_merge($settings, $first));
+            $names[] = $this->render_field($wrapper_classes, 'input', "{$field_id}_first_name", array_merge($settings, $first), false);
 
             if($settings['name_format'] === 'first_middle_last') {
                 $middle['label'] = $settings['names']['middle_name']['label'];
@@ -321,7 +331,7 @@ class Fields {
                 $middle['required'] = $settings['names']['middle_name']['required'];
                 $middle['required_message'] = $settings['names']['middle_name']['required_message'];
                 $middle['name_attribute'] = $settings['name_attribute'] . '[middle_name]';
-                $names[] = $this->render_field($wrapper_classes, 'input', "{$field_id}_middle_name", array_merge($settings, $middle));
+                $names[] = $this->render_field($wrapper_classes, 'input', "{$field_id}_middle_name", array_merge($settings, $middle), false);
             }
 
             $last['label'] = $settings['names']['last_name']['label'];
@@ -331,13 +341,23 @@ class Fields {
             $last['required'] = $settings['names']['last_name']['required'];
             $last['required_message'] = $settings['names']['last_name']['required_message'];
             $last['name_attribute'] = $settings['name_attribute'] . '[last_name]';
-            $names[] = $this->render_field($wrapper_classes, 'input', "{$field_id}_last_name", array_merge($settings, $last));
+            $names[] = $this->render_field($wrapper_classes, 'input', "{$field_id}_last_name", array_merge($settings, $last), false);
 
         }
 
-        return '<div data-id="' . esc_attr($field_id) . '" class="ht-form-elem-group ht-form-elem-name">' .
+        $conditional_match = null;
+        $conditional_logic = null;
+        if(!empty($settings['enable_condition'])) {
+            $conditional_match = $settings['conditional_match'];
+            $conditional_logic = json_encode($settings['conditional_logic']);
+        }
+
+        return sprintf('<div data-id="%1$s" class="ht-form-elem ht-form-elem-group ht-form-elem-name" %2$s %3$s>%4$s</div>',
+            esc_attr($field_id),
+            !empty($settings['enable_condition']) ? "data-condition-match=" . esc_attr($conditional_match) : '',
+            !empty($settings['enable_condition']) ? "data-condition-logic=" . esc_attr($conditional_logic) : '',
             implode('', $names)
-        . '</div>';
+        );
     }   
 
     /**
@@ -607,7 +627,8 @@ class Fields {
                     'required' => !empty($settings['address_line_1']['required']) ? true : false,
                     'data-required-message' => !empty($settings['address_line_1']['required_message']) ? $settings['address_line_1']['required_message'] : '',
                     'name_attribute' => !empty($settings['name_attribute']) ? $settings['name_attribute'] . '[address_line_1]' : '',
-                ])
+                ]),
+                false
             );
         }
         if(!empty($settings['enable_address_line_2'])) {
@@ -623,7 +644,8 @@ class Fields {
                     'required' => !empty($settings['address_line_2']['required']) ? true : false,
                     'data-required-message' => !empty($settings['address_line_2']['required_message']) ? $settings['address_line_2']['required_message'] : '',
                     'name_attribute' => !empty($settings['name_attribute']) ? $settings['name_attribute'] . '[address_line_2]' : '',
-                ])
+                ]),
+                false
             );
         }
         if(!empty($settings['enable_city'])) {
@@ -643,7 +665,8 @@ class Fields {
                     'required' => !empty($settings['city']['required']) ? true : false,
                     'data-required-message' => !empty($settings['city']['required_message']) ? $settings['city']['required_message'] : '',
                     'name_attribute' => !empty($settings['name_attribute']) ? $settings['name_attribute'] . '[address_city]' : '',
-                ])
+                ]),
+                false
             );
         }
         if(!empty($settings['enable_state'])) {
@@ -663,7 +686,8 @@ class Fields {
                     'required' => !empty($settings['state']['required']) ? true : false,
                     'data-required-message' => !empty($settings['state']['required_message']) ? $settings['state']['required_message'] : '',
                     'name_attribute' => !empty($settings['name_attribute']) ? $settings['name_attribute'] . '[address_state]' : '',
-                ])
+                ]),
+                false
             );
         }
         if(!empty($settings['enable_zip'])) {
@@ -683,7 +707,8 @@ class Fields {
                     'required' => !empty($settings['zip']['required']) ? true : false,
                     'data-required-message' => !empty($settings['zip']['required_message']) ? $settings['zip']['required_message'] : '',
                     'name_attribute' => !empty($settings['name_attribute']) ? $settings['name_attribute'] . '[address_zip]' : '',
-                ])
+                ]),
+                false
             );
         }
         
@@ -706,7 +731,8 @@ class Fields {
                     'required' => !empty($settings['country']['required']) ? true : false,
                     'data-required-message' => !empty($settings['country']['required_message']) ? $settings['country']['required_message'] : '',
                     'name_attribute' => !empty($settings['name_attribute']) ? $settings['name_attribute'] . '[address_country]' : '',
-                ])
+                ]),
+                false
             );
         }
 
@@ -1062,6 +1088,160 @@ class Fields {
             esc_attr($max_file_count_message),
             esc_attr($allow_types_message),
             esc_attr($upload_location)
+        );
+    }
+
+    /**
+     * Render image upload field
+     *
+     * @param string $field_id Field ID
+     * @param array $settings Field settings
+     * @return string
+     */
+    public function field_image_upload($field_id, $settings) {
+        $required = !empty($settings['required']) ? true : false;
+        $required_message = !empty($settings['required']) && !empty($settings['required_message']) ? $settings['required_message'] : '';
+        $button_text = !empty($settings['button_text']) ? $settings['button_text'] : '';
+        $interface = !empty($settings['upload_interface']) ? $settings['upload_interface'] : 'button';
+        $max_file_size = !empty($settings['max_file_size']) ? $settings['max_file_size'] : '';
+        $max_file_size_message = !empty($settings['max_file_size_message']) ? $settings['max_file_size_message'] : '';
+        $max_file_count = !empty($settings['max_files']) ? $settings['max_files'] : '';
+        $max_file_count_message = !empty($settings['max_files_message']) ? $settings['max_files_message'] : '';
+        $allow_types = !empty($settings['allow_types']) ? $settings['allow_types'] : [];
+        $allow_types_message = !empty($settings['allow_types_message']) ? $settings['allow_types_message'] : '';
+        $upload_location = !empty($settings['upload_location']) ? $settings['upload_location'] : 'default';
+        $name_attribute = !empty($settings['name_attribute']) ? $settings['name_attribute'] : '';
+
+        $file_allows = implode(',', $allow_types);
+
+        return sprintf(
+            '<label class="ht-form-elem-image-upload ht-form-elem-image-upload-%2$s">
+                <input
+                    type="file"
+                    id="%1$s"
+                    name="%3$s[]"
+                    multiple
+                    accept="%4$s"
+                    %5$s
+                    data-required-message="%6$s"
+                    data-max-file-size="%7$sMB"
+                    data-max-file-size-message="%8$s"
+                    data-max-files="%9$s"
+                    data-max-files-message="%10$s"
+                    data-allow-message="%11$s"
+                    data-upload-location="%12$s"
+                />
+            </label>',
+            esc_attr($field_id),
+            esc_html($interface),
+            esc_attr($name_attribute),
+            esc_attr($file_allows),
+            $required ? 'required' : '',
+            esc_attr($required_message),
+            esc_attr($max_file_size),
+            esc_attr($max_file_size_message),
+            esc_attr($max_file_count),
+            esc_attr($max_file_count_message),
+            esc_attr($allow_types_message),
+            esc_attr($upload_location)
+        );
+    }
+
+    /**
+     * Render shortcode field
+     *
+     * @param string $field_id Field ID
+     * @param array $settings Field settings
+     * @return string
+     */
+    public function field_shortcode($field_id, $settings) {
+        $shortcode = !empty($settings['shortcode']) ? $settings['shortcode'] : '';
+        $shortcode = do_shortcode($shortcode);
+        return $shortcode;
+    }
+
+    /**
+     * Render ratings field
+     *
+     * @param string $field_id Field ID
+     * @param array $settings Field settings
+     * @return string
+     */
+    public function field_ratings($field_id, $settings) {
+        $attributes = [
+            'class' => implode(' ', array_filter([
+                'ht-form-elem-ratings',
+            ])),
+        ];
+        // Build attribute string
+        $attributes_string = '';
+        foreach ($attributes as $key => $value) {
+            if($value) {
+                $attributes_string .= sprintf(' %s="%s"', $key, esc_attr($value));
+            }
+        }
+        $options = '';
+        if(!empty($settings['options'])) {
+            foreach ($settings['options'] as $index => $option) {
+                $input_attributes = [
+                    'type' => 'radio',
+                    'id' => $field_id .'_'. $option['value'],
+                    'name' => !empty($settings['name_attribute']) ? $settings['name_attribute'] : '',
+                    'value' => $option['value'],
+                    'checked' => $option['selected'] ? 'checked' : '',
+                    'required' => $settings['required'] ? true : false,
+                    'data-required-message' => !empty($settings['required']) && !empty($settings['required_message']) ? $settings['required_message'] : '',
+                ];
+                // Build attribute string
+                $input_attributes_string = '';
+                foreach ($input_attributes as $key => $value) {
+                    if($value) {
+                        $input_attributes_string .= sprintf(' %s="%s"', $key, esc_attr($value));
+                    }
+                }
+                
+                // Find the selected option index
+                $selected_index = -1;
+                foreach ($settings['options'] as $i => $opt) {
+                    if ($opt['selected']) {
+                        $selected_index = $i;
+                        break;
+                    }
+                }
+                
+                $label_attributes = [
+                    'for' => $field_id .'_'. $option['value'],
+                ];
+                if($settings['show_text_on_hover']) {
+                    $label_attributes['data-tooltip'] = $option['label'];
+                }
+                
+                // Add active class to current and all previous options if any option is selected
+                if ($selected_index >= 0 && $index <= $selected_index) {
+                    $label_attributes['class'] = 'active';
+                }
+                
+                // Build attribute string
+                $label_attributes_string = '';
+                foreach ($label_attributes as $key => $value) {
+                    if($value) {
+                        $label_attributes_string .= sprintf(' %s="%s"', $key, esc_attr($value));
+                    }
+                }
+                $options .= sprintf(
+                    '<label %s>
+                        <input %s/>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="icon icon-tabler icons-tabler-filled icon-tabler-star"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z" /></svg>
+                    </label>' . PHP_EOL,
+                    $label_attributes_string,
+                    $input_attributes_string
+                );
+            }
+        }
+        return sprintf(
+            '<div %s>%s</div>',
+            $attributes_string,
+            $options
         );
     }
 

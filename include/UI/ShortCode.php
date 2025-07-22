@@ -3,13 +3,16 @@
  * ShortCode Handler
  */
 
-namespace HTContactFormAdmin\Includes;
+namespace HTContactForm\UI;
+
+use HTContactForm\UI\Fields;
+use HTContactForm\UI\Styler;
+
 use HTContactFormAdmin\Includes\Models\Form as FormModel;
 use HTContactFormAdmin\Includes\Models\Entries;
-use HTContactFormAdmin\Includes\UI\Fields;
-use HTContactFormAdmin\Includes\UI\Styler;
 use HTContactFormAdmin\Includes\Services\Helper;
 use HTContactFormAdmin\Includes\Services\Mailer;
+use HTContactFormAdmin\Includes\Api\Endpoints\Submission as SubmissionEndpoint;
 
 // If this file is accessed directly, abort.
 if (!defined('ABSPATH')) {
@@ -32,12 +35,8 @@ class ShortCode {
     /**
      * Assets
      */
-    protected $select = false;
-    protected $imask = false;
-    protected $flatpickr = false;
-    protected $intl_tel_input = false;
-    protected $country = false;
-    protected $file = false;
+    protected $assets = [];
+
     protected $recaptcha_v2 = false;
     protected $recaptcha_v3 = false;
 
@@ -186,7 +185,7 @@ class ShortCode {
         
         // Display error message if applicable
         if (!empty($form_error)) {
-            $this->show_error_message($form_error);
+            $this->show_error_message($form_error, $form);
         }
 
         // Add WordPress nonce
@@ -244,28 +243,31 @@ class ShortCode {
             }
 
             if($field_type === 'dropdown' || $field_type === 'multiple_choices') {
-                $this->select = true;
+                $this->assets[] = 'select';
             }
             if($field_type === 'mask_input') {
-                $this->imask = true;
+                $this->assets[] = 'imask';
             }
             if($field_type === 'phone' && !empty($field_settings['validate'])) {
-                $this->intl_tel_input = true;
+                $this->assets[] = 'intl-tel-input';
             }
             if($field_type === 'country' || $field_type === 'address') {
-                $this->country = true;
+                $this->assets[] = 'country-select';
             }
             if($field_type === 'date_time') {
-                $this->flatpickr = true;
+                $this->assets[] = 'flatpickr';
             }
-            if($field_type === 'file_upload') {
-                $this->file = true;
+            if($field_type === 'file_upload' || $field_type === 'image_upload') {
+                $this->assets[] = 'filepond';
+                $this->assets[] = 'filepond-preview';
+                $this->assets[] = 'filepond-size-validate';
+                $this->assets[] = 'filepond-type-validate';
             }
             if($field_type === 'recaptcha') {
                 if($this->global_settings['captcha']['recaptcha_version'] === 'reCAPTCHAv2') {
-                    $this->recaptcha_v2 = true;
+                    $this->assets[] = 'recaptcha-v2';
                 } else {
-                    $this->recaptcha_v3 = true;
+                    $this->assets[] = 'recaptcha-v3';
                 }
             }
 
@@ -418,6 +420,26 @@ class ShortCode {
             exit;
         }
 
+        // Check form restrictions
+        $settings = $form['settings'] ?? [];
+        $restriction_settings = $settings->form_restriction['settings'] ?? [];
+        // IP restrictions
+        if(!empty($restriction_settings['enable_ip_restriction'])) {
+            $ip_restrictions_check = apply_filters('ht_form_submission_ip_restrictions_check', null, $restriction_settings);
+            if (is_wp_error($ip_restrictions_check)) {
+                wp_redirect($this->add_url_param(wp_get_referer(), 'form_error', 'ip_restricted'));
+                exit;
+            }
+        }
+        // Country restrictions
+        if(!empty($restriction_settings['enable_country_restriction'])) {
+            $country_restrictions_check = apply_filters('ht_form_submission_country_restrictions_check', null, $restriction_settings);
+            if (is_wp_error($country_restrictions_check)) {
+                wp_redirect($this->add_url_param(wp_get_referer(), 'form_error', 'country_restricted'));
+                exit;
+            }
+        }
+
         // Get form settings
         $settings = $form['settings'] ?? (object)[];
         
@@ -459,6 +481,22 @@ class ShortCode {
         // Remove reCAPTCHA response from the submission data
         unset($form_data['g-recaptcha-response']);
 
+        $submission = SubmissionEndpoint::get_instance();
+        $form_data = $submission->sanitize_data($form_id, $form_data, $form['fields']);
+        if (empty($form_data)) {
+            wp_redirect($this->add_url_param(wp_get_referer(), 'form_error', 'invalid_form_data'));
+            exit;
+        }
+        // Basic validation
+        $errors = $submission->validate_data($form_data, $form);
+            
+        if (!empty($errors)) {
+            wp_redirect($this->add_url_param(wp_get_referer(), 'form_error', 'validation_failed'));
+            exit;
+        }
+
+        $form_data = $submission->handle_files_upload($form_data, $form);
+
         // Get meta data
         $meta = [
             'user_id'     => get_current_user_id(),
@@ -470,13 +508,14 @@ class ShortCode {
         ];
         
         // Initialize Mailer class for handling the submission
-        $mailer = Mailer::get_instance($form, $form_data, $meta);
-        $send = $mailer->send();
-
-        if (is_wp_error($send)) {
-            // Redirect back with error
-            wp_redirect($this->add_url_param(wp_get_referer(), 'form_error', $send->get_error_code()));
-            exit;
+        if (!empty($settings->notification['settings']['enable_notification'])) {
+            $mailer = Mailer::get_instance($form, $form_data, $meta);
+            $send = $mailer->send();
+            if (is_wp_error($send)) {
+                // Redirect back with error
+                wp_redirect($this->add_url_param(wp_get_referer(), 'form_error', $send->get_error_code()));
+                exit;
+            }
         }
 
         // Store submission in database
@@ -546,7 +585,8 @@ class ShortCode {
      * @param mixed $form_error
      * @return void
      */
-    private function show_error_message($form_error) {
+    private function show_error_message($form_error, $form) {
+        $settings = $form['settings'] ?? [];
         $error_message = '';
         switch ($form_error) {
             case 'invalid_request':
@@ -557,6 +597,12 @@ class ShortCode {
                 break;
             case 'invalid_form':
                 $error_message = __('Invalid form ID. Please try again.', 'ht-contactform');
+                break;
+            case 'invalid_form_data':
+                $error_message = __('Form is missing. Please try again.', 'ht-contactform');
+                break;
+            case 'validation_failed':
+                $error_message = __('Form validation failed. Please try again.', 'ht-contactform');
                 break;
             case 'form_not_found':
                 $error_message = __('Form not found. Please try again.', 'ht-contactform');
@@ -579,6 +625,12 @@ class ShortCode {
             case 'recaptcha_failed':
                 $error_message = __('reCAPTCHA verification failed. Please try again.', 'ht-contactform');
                 break;
+            case 'ip_restricted':
+                $error_message = $settings->form_restriction['settings']['restrict_ip_message'] ?? __('Your IP address is restricted. Please try again.', 'ht-contactform');
+                break;
+            case 'country_restricted':
+                $error_message = $settings->form_restriction['settings']['restrict_country_message'] ?? __('Your country is restricted. Please try again.', 'ht-contactform');
+                break;
             default:
                 $error_message = __('An error occurred while processing your submission. Please try again.', 'ht-contactform');
                 break;
@@ -594,38 +646,9 @@ class ShortCode {
      */
     private function enqueue_assets() {
 
-        if($this->select) {
-            wp_enqueue_style('ht-select');
-            wp_enqueue_script('ht-select');
-        }
-        if($this->imask) {
-            wp_enqueue_script('ht-imask');
-        }
-        if($this->intl_tel_input) {
-            wp_enqueue_style('ht-intl-tel-input');
-            wp_enqueue_script('ht-intl-tel-input');
-        }
-        if($this->flatpickr) {
-            wp_enqueue_style('ht-flatpickr');
-            wp_enqueue_script('ht-flatpickr');
-        }
-        if($this->country) {
-            wp_enqueue_style('ht-country-select');
-            wp_enqueue_script('ht-country-select');
-        }
-        if($this->recaptcha_v2) {
-            wp_enqueue_script('ht-recaptcha-v2');
-        }
-        if($this->recaptcha_v3) {
-            wp_enqueue_script('ht-recaptcha-v3');
-        }
-        if($this->file) {
-            wp_enqueue_script('ht-form-filepond');
-            wp_enqueue_style('ht-form-filepond');
-            wp_enqueue_style('ht-form-filepond-preview');
-            wp_enqueue_script('ht-form-filepond-preview');
-            wp_enqueue_script('ht-form-filepond-size-validate');
-            wp_enqueue_script('ht-form-filepond-type-validate');
+        foreach ($this->assets as $asset) {
+            wp_enqueue_style("ht-{$asset}");
+            wp_enqueue_script("ht-{$asset}");
         }
 
         // Enqueue styles
