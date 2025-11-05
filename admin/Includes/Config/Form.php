@@ -9,6 +9,7 @@ use HTContactFormAdmin\Includes\Api\Endpoints\Integrations\MailerLite;
 use HTContactFormAdmin\Includes\Config\Countries;
 
 use HTContactFormAdmin\Includes\Config\Editor\Integrations\Insightly;
+use HTContactFormAdmin\Includes\Config\Editor\Integrations\OnepageCRM;
 
 class Form {
 
@@ -1701,6 +1702,79 @@ class Form {
                 ],
             ],
             [
+                'id' => 'repeater',
+                'type' => 'repeater',
+                'label' => __('Repeater', 'ht-contactform'),
+                'settings' => [
+                    self::$field->admin_label(['value' => __('Repeater', 'ht-contactform')]),
+                    self::$field->sub_fields([
+                        'value' => [
+                            [
+                                'id' => 'sub_field_default',
+                                'type' => 'input',
+                                'label' => '',
+                                'name_attribute' => '',
+                                'default_value' => '',
+                                'placeholder' => '',
+                                'required' => false,
+                                'email_validation' => false,
+                                'options' => [
+                                    ['id' => uniqid(), 'label' => 'First Option', 'value' => 'first_option', 'selected' => false],
+                                    ['id' => uniqid(), 'label' => 'Second Option', 'value' => 'second_option', 'selected' => false],
+                                ],
+                                'settings' => [
+                                    'name_attribute' => 'sub_field_default',
+                                    'label' => '',
+                                    'options' => [
+                                        ['id' => uniqid(), 'label' => 'First Option', 'value' => 'first_option', 'selected' => false],
+                                        ['id' => uniqid(), 'label' => 'Second Option', 'value' => 'second_option', 'selected' => false],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ]),
+                    self::$field->add_button_text(),
+                    self::$field->remove_button_text(),
+                    self::$field->row_label(),
+                    self::$field->label(['value' => __('Repeater', 'ht-contactform')]),
+                    self::$field->label_position(),
+                    self::$field->label_hide(),
+                    self::$field->class(),
+                    self::$field->message(),
+                    self::$field->message_position(),
+                    self::$field->name_attribute(['value' => 'repeater']),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
+                'id' => 'post_select',
+                'type' => 'post_select',
+                'label' => __('Post Selection', 'ht-contactform'),
+                'settings' => [
+                    self::$field->admin_label(['value' => __('Post Selection', 'ht-contactform')]),
+                    self::$field->label(['value' => __('Select a Post', 'ht-contactform')]),
+                    self::$field->label_position(),
+                    self::$field->label_hide(),
+                    self::$field->placeholder(['value' => __('Select a post', 'ht-contactform')]),
+                    self::$field->post_type(),
+                    self::$field->post_status(),
+                    self::$field->posts_per_page(),
+                    self::$field->searchable(['value' => true]),
+                    self::$field->required(),
+                    self::$field->required_message(),
+                    self::$field->size(),
+                    self::$field->class(),
+                    self::$field->message(),
+                    self::$field->message_position(),
+                    self::$field->name_attribute(['value' => 'post_select']),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
                 'id' => 'submit',
                 'type' => 'submit',
                 'label' => __('Submit Button', 'ht-contactform'),
@@ -1743,7 +1817,7 @@ class Form {
 
     /**
      * Get available form settings
-     * 
+     *
      * @return array Array of form settings
      */
     public function form_settings(): array {
@@ -3199,6 +3273,7 @@ class Form {
                 ]
             ],
             'insightly' => Insightly::get_instance()->get_configs(),
+            'onepagecrm' => OnepageCRM::get_instance()->get_configs(),
         ]);
     }
 
@@ -3626,6 +3701,31 @@ class Form {
                             'label' => __('API URL', 'ht-contactform'),
                             'info' => __('Enter your Insightly API URL.', 'ht-contactform'),
                             'callback' => 'api_url',
+                            'required' => true,
+                        ]),
+                    ]
+                ]),
+                self::$field->create([
+                    'id' => 'onepagecrm',
+                    'icon' => 'onepagecrm',
+                    'label' => __('OnepageCRM', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with OnepageCRM.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                    'options' => [
+                        self::$field->create([
+                            'id' => 'user_id',
+                            'label' => __('User ID', 'ht-contactform'),
+                            'info' => __('Enter your OnepageCRM User ID.', 'ht-contactform'),
+                            'callback' => 'user_id',
+                            'required' => true,
+                        ]),
+                        self::$field->create([
+                            'id' => 'api_key',
+                            'label' => __('API Key', 'ht-contactform'),
+                            'info' => __('Enter your OnepageCRM API Key.', 'ht-contactform'),
+                            'callback' => 'api_key',
                             'required' => true,
                         ]),
                     ]

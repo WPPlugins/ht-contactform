@@ -993,6 +993,107 @@ class Fields {
     }
 
     /**
+     * Render post select field
+     *
+     * @param string $field_id Field ID
+     * @param array $settings Field settings
+     * @return string
+     */
+    public function field_post_select($field_id, $settings) {
+        $post_type = !empty($settings['post_type']) ? sanitize_text_field($settings['post_type']) : 'post';
+        $post_status = !empty($settings['post_status']) ? sanitize_text_field($settings['post_status']) : 'publish';
+        $posts_per_page = !empty($settings['posts_per_page']) ? absint($settings['posts_per_page']) : 100;
+
+        // Validate post type exists
+        if (!post_type_exists($post_type)) {
+            $post_type = 'post';
+        }
+
+        // Query posts (ordered by date ascending - oldest first)
+        $args = [
+            'post_type' => $post_type,
+            'post_status' => $post_status,
+            'posts_per_page' => $posts_per_page,
+            'orderby' => 'date',
+            'order' => 'ASC',
+            'no_found_rows' => true,
+            'update_post_meta_cache' => false,
+            'update_post_term_cache' => false,
+        ];
+
+        // Check cache first
+        $cache_key = 'ht_form_posts_' . md5(serialize($args));
+        $posts = get_transient($cache_key);
+
+        if (false === $posts) {
+            $posts = get_posts($args);
+            // Cache for 5 minutes
+            set_transient($cache_key, $posts, 5 * MINUTE_IN_SECONDS);
+        }
+
+        // Build select attributes
+        $attributes = [
+            'id' => $field_id,
+            'class' => 'ht-form-elem-select',
+            'required' => !empty($settings['required']) ? true : false,
+            'data-required-message' => !empty($settings['required']) && !empty($settings['required_message']) ? $settings['required_message'] : '',
+            'data-searchable' => !empty($settings['searchable']) ? $settings['searchable'] : false,
+            'data-placeholder' => !empty($settings['placeholder']) ? $settings['placeholder'] : '',
+            'data-ht-select' => true,
+            'name' => !empty($settings['name_attribute']) ? $settings['name_attribute'] : '',
+        ];
+
+        // Handle empty posts case
+        if (empty($posts)) {
+            $attributes['disabled'] = true;
+            $attributes_string = '';
+            foreach ($attributes as $key => $value) {
+                if ($value) {
+                    $attributes_string .= sprintf(' %s="%s"', $key, esc_attr($value));
+                }
+            }
+            $post_type_obj = get_post_type_object($post_type);
+            $post_type_label = $post_type_obj ? $post_type_obj->labels->name : $post_type;
+            return sprintf(
+                '<select %s><option value="">%s</option></select>',
+                $attributes_string,
+                esc_html(sprintf(__('No %s available', 'ht-contactform'), strtolower($post_type_label)))
+            );
+        }
+
+        // Build attribute string
+        $attributes_string = '';
+        foreach ($attributes as $key => $value) {
+            if ($value) {
+                $attributes_string .= sprintf(' %s="%s"', $key, esc_attr($value));
+            }
+        }
+
+        // Build options
+        $options = '';
+        if (!empty($settings['placeholder'])) {
+            $options .= sprintf(
+                '<option value="" disabled selected>%s</option>',
+                esc_html($settings['placeholder'])
+            );
+        }
+
+        foreach ($posts as $post) {
+            $options .= sprintf(
+                '<option value="%s">%s</option>',
+                esc_attr($post->post_title),
+                esc_html($post->post_title)
+            );
+        }
+
+        return sprintf(
+            '<select %s>%s</select>',
+            $attributes_string,
+            $options
+        );
+    }
+
+    /**
      * Render select/dropdown field
      *
      * @param string $field_id Field ID
@@ -1582,7 +1683,128 @@ class Fields {
                 esc_attr($site_key)
             );
         }
-        
+
+        return $output;
+    }
+
+    /**
+     * Render repeater field
+     *
+     * @param string $field_id Field ID
+     * @param array $settings Field settings
+     * @return string
+     */
+    public function field_repeater($field_id, $settings) {
+        $name_attribute = !empty($settings['name_attribute']) ? sanitize_text_field($settings['name_attribute']) : $field_id;
+        $sub_fields = !empty($settings['sub_fields']) ? $settings['sub_fields'] : [];
+        $add_button_text = !empty($settings['add_button_text']) ? esc_html($settings['add_button_text']) : __('Add Row', 'ht-contactform');
+        $remove_button_text = !empty($settings['remove_button_text']) ? esc_html($settings['remove_button_text']) : __('Remove', 'ht-contactform');
+        $row_label = !empty($settings['row_label']) ? esc_html($settings['row_label']) : __('Row {n}', 'ht-contactform');
+
+        $output = sprintf(
+            '<div class="ht-form-repeater-wrapper"
+                  data-row-label="%s"
+                  data-name="%s"
+                  data-remove-text="%s">',
+            esc_attr($row_label),
+            esc_attr($name_attribute),
+            esc_attr($remove_button_text)
+        );
+
+        // Render initial row
+        $output .= '<div class="ht-form-repeater-rows">';
+        $output .= $this->render_repeater_row($field_id, $name_attribute, $sub_fields, 0, $remove_button_text, $row_label);
+        $output .= '</div>';
+
+        $output .= '</div>';
+
+        return $output;
+    }
+
+    /**
+     * Render single repeater row
+     *
+     * @param string $field_id Field ID
+     * @param string $name_attribute Name attribute
+     * @param array $sub_fields Sub fields to render
+     * @param int $index Row index
+     * @param string $remove_button_text Remove button text
+     * @param string $row_label Row label template
+     * @param int $min_rows Minimum rows
+     * @return string
+     */
+    private function render_repeater_row($field_id, $name_attribute, $sub_fields, $index, $remove_button_text, $row_label) {
+        $row_number = $index + 1;
+        $label = str_replace('{n}', $row_number, $row_label);
+
+        $output = sprintf(
+            '<div class="ht-form-repeater-row" data-row-index="%s">',
+            esc_attr($index)
+        );
+
+        // Row content with sub-fields
+        $output .= '<div class="ht-form-repeater-row-content">';
+
+        foreach ($sub_fields as $sub_field) {
+            // Clone the sub-field and update its name attribute for array storage
+            $sub_field_settings = $sub_field['settings'];
+
+            // Compute sub-field name: use custom name_attribute, else label (sanitized), else id
+            $sub_field_name = '';
+            if (!empty($sub_field_settings['name_attribute'])) {
+                $sub_field_name = $sub_field_settings['name_attribute'];
+            } elseif (!empty($sub_field['name_attribute'])) {
+                $sub_field_name = $sub_field['name_attribute'];
+            } elseif (!empty($sub_field['label'])) {
+                $sub_field_name = strtolower(str_replace(' ', '_', trim($sub_field['label'])));
+            } else {
+                $sub_field_name = $sub_field['id'];
+            }
+
+            // Update name attribute to include repeater array notation
+            $sub_field_settings['name_attribute'] = "{$name_attribute}[{$index}][{$sub_field_name}]";
+
+            // Wrap sub-field in column div
+            $output .= '<div class="ht-form-repeater-column">';
+
+            // Render the sub-field
+            $classes = ['ht-form-elem', "ht-form-elem-{$sub_field['type']}"];
+            if (!empty($sub_field_settings['size'])) {
+                $classes[] = "ht-form-elem-{$sub_field_settings['size']}";
+            }
+
+            $sub_field_id = $sub_field['id'] . '_' . $index;
+            $output .= $this->render_field($classes, $sub_field['type'], $sub_field_id, $sub_field_settings, false);
+
+            $output .= '</div>'; // Close column
+        }
+
+        // Render button group with remove and add buttons
+        $output .= '<div class="ht-form-repeater-button-group">';
+
+        // Remove button (icon only)
+        $output .= sprintf(
+            '<button type="button" class="ht-form-repeater-remove-btn" data-row-index="%s" title="%s">
+                <span class="ht-form-repeater-btn-icon">×</span>
+            </button>',
+            esc_attr($index),
+            esc_attr($remove_button_text)
+        );
+
+        // Add button (icon only)
+        $output .= sprintf(
+            '<button type="button" class="ht-form-repeater-add-btn" data-field-id="%s" title="%s">
+                <span class="ht-form-repeater-btn-icon">+</span>
+            </button>',
+            esc_attr($field_id),
+            esc_attr(__('Add Row', 'ht-contactform'))
+        );
+
+        $output .= '</div>'; // Close button group
+
+        $output .= '</div>'; // Close row-content
+        $output .= '</div>'; // Close row
+
         return $output;
     }
 }

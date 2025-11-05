@@ -379,8 +379,73 @@ class Submission {
                             $sanitized_data[$field_name] = $form_data[$field_name];
                         }
                         break;
-                    
-                    // Default sanitization for text and other field types    
+
+                    case 'repeater':
+                        // For repeater fields with multiple rows of sub-fields
+                        if (is_array($form_data[$field_name])) {
+                            $sanitized_data[$field_name] = [];
+                            $sub_fields = $field['settings']['sub_fields'] ?? [];
+
+                            foreach ($form_data[$field_name] as $row_index => $row_data) {
+                                if (!is_array($row_data)) {
+                                    continue;
+                                }
+
+                                $sanitized_row = [];
+                                foreach ($sub_fields as $sub_field) {
+                                    $sub_field_name = $sub_field['settings']['name_attribute'] ?? $sub_field['id'];
+
+                                    if (!isset($row_data[$sub_field_name])) {
+                                        continue;
+                                    }
+
+                                    $sub_field_value = $row_data[$sub_field_name];
+                                    $sub_field_type = $sub_field['type'];
+
+                                    // Sanitize based on sub-field type
+                                    switch ($sub_field_type) {
+                                        case 'email':
+                                            $sanitized_row[$sub_field_name] = sanitize_email($sub_field_value);
+                                            break;
+                                        case 'textarea':
+                                            $sanitized_row[$sub_field_name] = sanitize_textarea_field($sub_field_value);
+                                            break;
+                                        case 'number':
+                                            $sanitized_row[$sub_field_name] = is_numeric($sub_field_value) ?
+                                                floatval($sub_field_value) : '';
+                                            break;
+                                        case 'url':
+                                            $sanitized_row[$sub_field_name] = sanitize_url($sub_field_value);
+                                            break;
+                                        case 'tel':
+                                        case 'phone':
+                                            $sanitized_row[$sub_field_name] = preg_replace('/[^0-9\+\-\(\) ]/', '', $sub_field_value);
+                                            break;
+                                        case 'checkboxes':
+                                        case 'multiple_choices':
+                                            if (is_array($sub_field_value)) {
+                                                $sanitized_row[$sub_field_name] = array_map('sanitize_text_field', $sub_field_value);
+                                            } else {
+                                                $sanitized_row[$sub_field_name] = sanitize_text_field($sub_field_value);
+                                            }
+                                            break;
+                                        default:
+                                            $sanitized_row[$sub_field_name] = sanitize_text_field($sub_field_value);
+                                            break;
+                                    }
+                                }
+
+                                $sanitized_data[$field_name][] = $sanitized_row;
+                            }
+                        }
+                        break;
+
+                    case 'post_select':
+                        // Sanitize post selection value (post title)
+                        $sanitized_data[$field_name] = sanitize_text_field($form_data[$field_name]);
+                        break;
+
+                    // Default sanitization for text and other field types
                     default:
                         $sanitized_data[$field_name] = sanitize_text_field($form_data[$field_name]);
                         break;
@@ -448,8 +513,58 @@ class Submission {
                     );
                 }
             }
+
+            // Validate repeater field
+            if ($field['type'] === 'repeater') {
+                $sub_fields = $field['settings']['sub_fields'] ?? [];
+
+                // Check if repeater data exists
+                $repeater_data = $form_data[$field_name] ?? [];
+
+                if (!is_array($repeater_data)) {
+                    $repeater_data = [];
+                }
+
+                // Validate sub-fields in each row
+                foreach ($repeater_data as $row_index => $row_data) {
+                    if (!is_array($row_data)) {
+                        continue;
+                    }
+
+                    foreach ($sub_fields as $sub_field) {
+                        $sub_field_name = $sub_field['settings']['name_attribute'] ?? $sub_field['id'];
+                        $sub_field_label = $sub_field['settings']['label'] ?? $sub_field_name;
+                        $sub_is_required = !empty($sub_field['settings']['required']);
+
+                        // Check required sub-fields
+                        if ($sub_is_required && (!isset($row_data[$sub_field_name]) || $row_data[$sub_field_name] === '')) {
+                            $row_number = $row_index + 1;
+                            $errors["{$field_name}[{$row_index}][{$sub_field_name}]"] = sprintf(
+                                /* translators: 1: sub-field label, 2: row number */
+                                __('%1$s is required in row %2$d.', 'ht-contactform'),
+                                $sub_field_label,
+                                $row_number
+                            );
+                        }
+
+                        // Validate email format in sub-fields (if email_validation is enabled)
+                        if ($sub_field['type'] === 'email' && !empty($row_data[$sub_field_name])) {
+                            $email_validation_enabled = !empty($sub_field['settings']['email_validation']) || !empty($sub_field['email_validation']);
+                            if ($email_validation_enabled && !is_email($row_data[$sub_field_name])) {
+                                $row_number = $row_index + 1;
+                                $errors["{$field_name}[{$row_index}][{$sub_field_name}]"] = sprintf(
+                                    /* translators: 1: sub-field label, 2: row number */
+                                    __('%1$s must be a valid email address in row %2$d.', 'ht-contactform'),
+                                    $sub_field_label,
+                                    $row_number
+                                );
+                            }
+                        }
+                    }
+                }
+            }
         }
-        
+
         return $errors;
     }
 

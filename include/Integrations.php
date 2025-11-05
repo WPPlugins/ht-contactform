@@ -13,6 +13,7 @@ use HTContactForm\Integrations\SupportGenix;
 use HTContactForm\Integrations\ConstantContact;
 use HTContactForm\Integrations\Brevo;
 use HTContactForm\Integrations\Insightly;
+use HTContactForm\Integrations\OnepageCRM;
 
 /**
  * Integrations Class
@@ -72,6 +73,7 @@ class Integrations {
         $this->constantcontact($form, $form_data, $meta);
         $this->brevo($form, $form_data, $meta);
         $this->insightly($form, $form_data, $meta);
+        $this->onepagecrm($form, $form_data, $meta);
         // Allow other integrations to be processed
         do_action('ht_form/process_custom_integrations', $form, $form_data, $meta);
     }
@@ -585,8 +587,71 @@ class Integrations {
     }
 
     /**
+     * Send data to OnepageCRM
+     *
+     * @param array $form Form configuration
+     * @param array $form_data Submitted form data
+     * @param array $meta Entry metadata
+     * @return void
+     */
+    public function onepagecrm($form, $form_data, $meta) {
+        try {
+            if (empty($this->integrations_settings) || empty($form['id'])) {
+                return;
+            }
+
+            // Check if OnepageCRM integration is enabled globally
+            if (empty($this->integrations_settings['onepagecrm']['enabled']) ||
+                empty($this->integrations_settings['onepagecrm']['api_key']) ||
+                empty($this->integrations_settings['onepagecrm']['user_id'])) {
+                return;
+            }
+
+            // Get form-specific integrations
+            $integration_list = $this->get_form_integrations($form['id'], 'onepagecrm');
+            if (empty($integration_list)) {
+                return;
+            }
+
+            // Process each OnepageCRM integration
+            $onepagecrm = OnepageCRM::get_instance(
+                $this->integrations_settings['onepagecrm']['api_key'],
+                $this->integrations_settings['onepagecrm']['user_id']
+            );
+
+            foreach ($integration_list as $integration) {
+                if($integration['service'] === 'contact') {
+                    $result = $onepagecrm->create_contact((object) $integration, $form, $form_data, $meta);
+                }
+                if($integration['service'] === 'deal') {
+                    $result = $onepagecrm->create_deal((object) $integration, $form, $form_data);
+                }
+                if($integration['service'] === 'note') {
+                    $result = $onepagecrm->add_note((object) $integration, $form, $form_data);
+                }
+                if($integration['service'] === 'action') {
+                    $result = $onepagecrm->create_action((object) $integration, $form, $form_data);
+                }
+                if (is_wp_error($result)) {
+                    error_log(sprintf(
+                        'HT Contact Form OnepageCRM Error (Form ID: %s): %s',
+                        $form['id'],
+                        $result->get_error_message()
+                    ));
+                }
+            }
+        } catch (\Exception $e) {
+            error_log(sprintf(
+                'HT Contact Form OnepageCRM Exception (Form ID: %s): %s',
+                $form['id'] ?? 'unknown',
+                $e->getMessage()
+            ));
+        }
+    }
+
+    /**
      * Get form-specific integrations of a specific type
-     * 
+     *
      * @param int $form_id Form ID
      * @param string $integration_type Integration type (webhook, mailchimp, slack)
      * @return array Array of enabled integrations of the specified type
@@ -596,12 +661,12 @@ class Integrations {
         if (empty($integration_list)) {
             return [];
         }
-        
+
         $decoded_list = json_decode($integration_list, true);
         if (!is_array($decoded_list)) {
             return [];
         }
-        
+
         return array_filter($decoded_list, function($integration) use ($integration_type) {
             return $integration['type'] === $integration_type && $integration['enabled'];
         });

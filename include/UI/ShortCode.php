@@ -242,32 +242,10 @@ class ShortCode {
                 continue;
             }
 
-            if($field_type === 'dropdown' || $field_type === 'multiple_choices') {
-                $this->assets[] = 'select';
-            }
-            if($field_type === 'mask_input') {
-                $this->assets[] = 'imask';
-            }
-            if($field_type === 'phone' && !empty($field_settings['validate'])) {
-                $this->assets[] = 'intl-tel-input';
-            }
-            if($field_type === 'country' || $field_type === 'address') {
-                $this->assets[] = 'country-select';
-            }
-            if($field_type === 'date_time') {
-                $this->assets[] = 'flatpickr';
-            }
-            if($field_type === 'file_upload' || $field_type === 'image_upload') {
-                $this->assets[] = 'filepond';
-                $this->assets[] = 'filepond-preview';
-                $this->assets[] = 'filepond-size-validate';
-                $this->assets[] = 'filepond-type-validate';
-            }
-            if($field_type === 'recaptcha') {
-                if($this->global_settings['captcha']['recaptcha_version'] === 'reCAPTCHAv2') {
-                    $this->assets[] = 'recaptcha-v2';
-                } else {
-                    $this->assets[] = 'recaptcha-v3';
+            $this->manage_field_assets($field_type);
+            if($field_type === 'repeater') {
+                foreach ($field_settings['sub_fields'] as $sub_field) {
+                    $this->manage_field_assets($sub_field['type']);
                 }
             }
 
@@ -308,6 +286,43 @@ class ShortCode {
         }
 
         echo '</div>'; // Close fields wrapper
+    }
+
+    /**
+     * Manage field assets
+     * 
+     * @param string $field_type Field type
+     * @return void
+     */
+    private function manage_field_assets($field_type) {
+            if($field_type === 'dropdown' || $field_type === 'multiple_choices') {
+                $this->assets[] = 'select';
+            }
+            if($field_type === 'mask_input') {
+                $this->assets[] = 'imask';
+            }
+            if($field_type === 'phone' && !empty($field_settings['validate'])) {
+                $this->assets[] = 'intl-tel-input';
+            }
+            if($field_type === 'country' || $field_type === 'address') {
+                $this->assets[] = 'country-select';
+            }
+            if($field_type === 'date_time') {
+                $this->assets[] = 'flatpickr';
+            }
+            if($field_type === 'file_upload' || $field_type === 'image_upload') {
+                $this->assets[] = 'filepond';
+                $this->assets[] = 'filepond-preview';
+                $this->assets[] = 'filepond-size-validate';
+                $this->assets[] = 'filepond-type-validate';
+            }
+            if($field_type === 'recaptcha') {
+                if($this->global_settings['captcha']['recaptcha_version'] === 'reCAPTCHAv2') {
+                    $this->assets[] = 'recaptcha-v2';
+                } else {
+                    $this->assets[] = 'recaptcha-v3';
+                }
+            }
     }
 
     /**

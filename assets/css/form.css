@@ -1584,3 +1584,112 @@ span.filepond-extra-info {
     height: var(--ht-terms-conditions-size-lg);
     flex: 1 0 var(--ht-terms-conditions-size-lg);
 }
+
+/* =====================================================
+   Repeater Field Styles
+   ===================================================== */
+
+.ht-form-repeater-wrapper {
+    width: 100%;
+}
+
+.ht-form-repeater-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ht-form-repeater-row {
+    width: 100%;
+}
+
+.ht-form-repeater-button-group {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    align-self: flex-end;
+    margin-bottom: 6px;
+}
+
+.ht-form-repeater-row-content {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.ht-form-repeater-column {
+    flex: 1;
+    min-width: 200px;
+}
+
+.ht-form-repeater-remove-btn,
+.ht-form-repeater-add-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 500;
+    background-color: transparent;
+    border: 1px solid;
+    border-radius: var(--ht-field-radius);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    opacity: 0.7;
+}
+
+.ht-form-repeater-remove-btn {
+    color: #dc2626;
+    border-color: #dc2626;
+}
+
+.ht-form-repeater-remove-btn:hover {
+    color: #fff;
+    background-color: #dc2626;
+    opacity: 1;
+}
+
+.ht-form-repeater-add-btn {
+    color: #2563eb;
+    border-color: #2563eb;
+}
+
+.ht-form-repeater-add-btn:hover {
+    color: #fff;
+    background-color: #2563eb;
+    opacity: 1;
+}
+
+.ht-form-repeater-remove-btn .ht-form-repeater-btn-icon,
+.ht-form-repeater-add-btn .ht-form-repeater-btn-icon {
+    font-size: 18px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.ht-form-repeater-remove-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .ht-form-repeater-row {
+        padding: 12px;
+    }
+
+    .ht-form-repeater-row-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .ht-form-repeater-remove-btn {
+        align-self: flex-end;
+    }
+}

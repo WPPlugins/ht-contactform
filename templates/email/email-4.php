@@ -74,15 +74,40 @@ $footer_text = $args['footer_text'] ?? '';
                                     $field_type = $current_field ? $current_field['type'] : '';
                                     $field_admin_label = $current_field ? $current_field['settings']['admin_label'] : '';
                                     $display_value = $value;
-                                    
+
                                     if(is_array($value) && !empty($value)) {
-                                        if($field_type === 'name' || $field_type === 'address') {
+                                        // Check if it's a repeater field (array of objects)
+                                        if($field_type === 'repeater' && isset($value[0]) && is_array($value[0])) {
+                                            $repeater_html = '<table style="width: 100%; border-collapse: collapse; margin-top: 5px;">';
+                                            $repeater_html .= '<thead><tr style="background-color: #f0f0f0;">';
+
+                                            // Add column headers from first row
+                                            $first_row = $value[0];
+                                            foreach (array_keys($first_row) as $col_key) {
+                                                $repeater_html .= sprintf('<th style="padding: 6px; border: 1px solid #ddd; font-size: 11px; text-align: left;">%s</th>', esc_html(ucfirst(str_replace('_', ' ', $col_key))));
+                                            }
+                                            $repeater_html .= '</tr></thead><tbody>';
+
+                                            // Add data rows
+                                            foreach ($value as $row_index => $row_data) {
+                                                $repeater_html .= '<tr>';
+                                                foreach ($row_data as $cell_value) {
+                                                    if (is_array($cell_value)) {
+                                                        $cell_value = implode(', ', $cell_value);
+                                                    }
+                                                    $repeater_html .= sprintf('<td style="padding: 6px; border: 1px solid #ddd; font-size: 12px;">%s</td>', esc_html($cell_value));
+                                                }
+                                                $repeater_html .= '</tr>';
+                                            }
+                                            $repeater_html .= '</tbody></table>';
+                                            $display_value = $repeater_html;
+                                        } else if($field_type === 'name' || $field_type === 'address') {
                                             $display_value = implode(' ', $value);
                                         } else {
                                             $display_value = sprintf('<ul style="margin: 0; padding: 0;"><li>%s</li></ul>', implode('</li><li>', $value));
                                         }
                                     }
-                                    
+
                                     if($field_type === 'textarea') {
                                         $display_value = nl2br(esc_html($value));
                                     }

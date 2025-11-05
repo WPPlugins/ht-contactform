@@ -950,6 +950,7 @@ const HTFormFieldComponents = {
         this.initDateTimeFields();
         this.initSelectFields();
         this.initFileUploads();
+        this.initRepeaters();
     },
 
     initRangeSliders() {
@@ -997,9 +998,20 @@ const HTFormFieldComponents = {
     },
 
     initSelectFields() {
+        // Check if Choices is available
+        if (typeof Choices === 'undefined') {
+            return;
+        }
+
         document.querySelectorAll('[data-ht-select]').forEach(select => {
+            // Skip if already initialized
+            if (select.choicesInstance) {
+                return;
+            }
             const config = this._getSelectConfig(select);
-            new Choices(select, config);
+            const choicesInstance = new Choices(select, config);
+            // Store instance on the element for later access
+            select.choicesInstance = choicesInstance;
         });
     },
 
@@ -1183,7 +1195,7 @@ const HTFormFieldComponents = {
 
     _getFilePondLabel(maxFileCount, maxFileSize) {
         let label = `<span class="filepond--label-action">Browse</span> or drag and drop your files.`;
-        
+
         if (maxFileCount && maxFileCount > 1 && maxFileSize) {
             label += `<br/> <span class="filepond-extra-info">Max files: ${maxFileCount} and Max size: ${maxFileSize}MB</span>`;
         } else if (maxFileCount && maxFileCount > 1) {
@@ -1191,8 +1203,197 @@ const HTFormFieldComponents = {
         } else if (maxFileSize) {
             label += `<br/> <span class="filepond-extra-info">Max size: ${maxFileSize}MB</span>`;
         }
-        
+
         return label;
+    },
+
+    /**
+     * Initialize repeater fields
+     */
+    initRepeaters() {
+        document.querySelectorAll('.ht-form-repeater-wrapper').forEach(wrapper => {
+            const rowLabel = wrapper.dataset.rowLabel || 'Row {n}';
+            const nameAttribute = wrapper.dataset.name || '';
+            const removeText = wrapper.dataset.removeText || __('Remove', 'ht-contactform');
+
+            const rowsContainer = wrapper.querySelector('.ht-form-repeater-rows');
+
+            if (!rowsContainer) return;
+
+            // Add row click handlers (using event delegation)
+            rowsContainer.addEventListener('click', (e) => {
+                const addButton = e.target.closest('.ht-form-repeater-add-btn');
+                if (addButton) {
+                    e.preventDefault();
+
+                    const currentRowCount = rowsContainer.querySelectorAll('.ht-form-repeater-row').length;
+
+                    // Clone the last row
+                    const lastRow = rowsContainer.querySelector('.ht-form-repeater-row:last-child');
+                    if (!lastRow) return;
+
+                    const newRow = lastRow.cloneNode(true);
+                    const newIndex = currentRowCount;
+
+                    // Update row index attribute
+                    newRow.dataset.rowIndex = newIndex;
+
+                    // Update remove button data-row-index
+                    const removeBtn = newRow.querySelector('.ht-form-repeater-remove-btn');
+                    if (removeBtn) {
+                        removeBtn.dataset.rowIndex = newIndex;
+                    }
+
+                    // Handle Choices select fields - clean up cloned elements
+                    // Find all .choices wrappers in the cloned row (created by Choices.js)
+                    newRow.querySelectorAll('.choices').forEach(choicesWrapper => {
+                        // Find the original select element inside the Choices wrapper
+                        const select = choicesWrapper.querySelector('select[data-ht-select]');
+
+                        if (select) {
+                            // Reset the select element to its original state
+                            select.classList.remove('choices__input', 'choices__input--cloned');
+                            select.removeAttribute('hidden');
+                            select.removeAttribute('aria-hidden');
+                            select.removeAttribute('data-choice');
+                            select.removeAttribute('tabindex');
+                            select.removeAttribute('style');
+
+                            // Clear selected value
+                            select.selectedIndex = 0;
+
+                            // Insert the select element before the Choices wrapper
+                            choicesWrapper.parentNode.insertBefore(select, choicesWrapper);
+
+                            // Remove the Choices wrapper
+                            choicesWrapper.remove();
+                        }
+                    });
+
+                    // Clear field values and update names
+                    newRow.querySelectorAll('input, select, textarea').forEach(field => {
+                        // Clear value
+                        if (field.type === 'checkbox' || field.type === 'radio') {
+                            field.checked = false;
+                        } else {
+                            field.value = '';
+                        }
+
+                        // Update name attribute to include new index
+                        const currentName = field.name;
+                        if (currentName) {
+                            const updatedName = currentName.replace(/\[\d+\]/, `[${newIndex}]`);
+                            field.name = updatedName;
+                            field.id = updatedName.replace(/\[/g, '_').replace(/\]/g, '');
+                        }
+                    });
+
+                    // Add the new row
+                    rowsContainer.appendChild(newRow);
+
+                    // Reinitialize Choices on the new row's select fields
+                    if (typeof Choices !== 'undefined') {
+                        newRow.querySelectorAll('[data-ht-select]').forEach(select => {
+                            // Make sure the select is visible and ready
+                            if (select && !select.choicesInstance) {
+                                const config = this._getSelectConfig(select);
+                                const choicesInstance = new Choices(select, config);
+                                // Store instance on the element for later access
+                                select.choicesInstance = choicesInstance;
+                            }
+                        });
+                    }
+
+                    // Update button states
+                    this._updateRepeaterButtonStates(rowsContainer);
+                    return;
+                }
+
+                // Remove row click handlers
+                const removeButton = e.target.closest('.ht-form-repeater-remove-btn');
+                if (removeButton) {
+                    e.preventDefault();
+
+                    const currentRowCount = rowsContainer.querySelectorAll('.ht-form-repeater-row').length;
+
+                    // Prevent removing the last row (button should be disabled, but double check)
+                    if (currentRowCount <= 1) {
+                        return;
+                    }
+
+                    // Remove the row
+                    const row = removeButton.closest('.ht-form-repeater-row');
+                    if (row) {
+                        row.remove();
+
+                        // Re-index remaining rows
+                        this._reindexRepeaterRows(rowsContainer, nameAttribute, rowLabel);
+
+                        // Update button states
+                        this._updateRepeaterButtonStates(rowsContainer);
+                    }
+                }
+            });
+
+            // Update button states on initial load
+            this._updateRepeaterButtonStates(rowsContainer);
+        });
+    },
+
+    /**
+     * Re-index repeater rows after add/remove
+     * @private
+     */
+    _reindexRepeaterRows(rowsContainer, nameAttribute, rowLabel) {
+        const rows = rowsContainer.querySelectorAll('.ht-form-repeater-row');
+        rows.forEach((row, index) => {
+            // Update row index attribute
+            row.dataset.rowIndex = index;
+
+            // Update remove button data-row-index
+            const removeBtn = row.querySelector('.ht-form-repeater-remove-btn');
+            if (removeBtn) {
+                removeBtn.dataset.rowIndex = index;
+            }
+
+            // Update row label
+            const rowLabelEl = row.querySelector('.ht-form-repeater-row-label');
+            if (rowLabelEl) {
+                rowLabelEl.textContent = rowLabel.replace('{n}', index + 1);
+            }
+
+            // Update field names
+            row.querySelectorAll('input, select, textarea').forEach(field => {
+                const currentName = field.name;
+                if (currentName && currentName.includes('[')) {
+                    // Replace the index in the name
+                    const updatedName = currentName.replace(/\[\d+\]/, `[${index}]`);
+                    field.name = updatedName;
+                    field.id = updatedName.replace(/\[/g, '_').replace(/\]/g, '');
+                }
+            });
+        });
+    },
+
+    /**
+     * Update repeater button states based on row count
+     * @private
+     */
+    _updateRepeaterButtonStates(rowsContainer) {
+        const rows = rowsContainer.querySelectorAll('.ht-form-repeater-row');
+        const rowCount = rows.length;
+
+        // Disable all remove buttons if only 1 row exists
+        rows.forEach(row => {
+            const removeBtn = row.querySelector('.ht-form-repeater-remove-btn');
+            if (removeBtn) {
+                if (rowCount <= 1) {
+                    removeBtn.disabled = true;
+                } else {
+                    removeBtn.disabled = false;
+                }
+            }
+        });
     }
 };
 

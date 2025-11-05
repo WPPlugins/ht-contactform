@@ -279,7 +279,7 @@ class Integrations {
         }
 
         // Check if integration type is supported
-        $supported_integrations = ['mailchimp', 'activecampaign', 'mailerlite', 'constantcontact', 'brevo', 'insightly'];
+        $supported_integrations = ['mailchimp', 'activecampaign', 'mailerlite', 'constantcontact', 'brevo', 'insightly', 'onepagecrm'];
         if (!in_array($integration, $supported_integrations)) {
             return new WP_Error(
                 'unsupported_integration',
@@ -333,12 +333,30 @@ class Integrations {
         if ($integration === 'constantcontact') {
             $constantcontact = new ConstantContact($settings['client_id'], $settings['client_secret']);
             $result = $constantcontact->verify();
-            
+
             if (is_wp_error($result)) {
                 return $result;
             }
         }
-        
+
+        // Verify OnepageCRM User ID & API key
+        if ($integration === 'onepagecrm') {
+            if (empty($settings['user_id']) || empty($settings['api_key'])) {
+                return new WP_Error(
+                    'missing_credentials',
+                    esc_html__('User ID and API key are required for OnepageCRM integration.', 'ht-contactform'),
+                    ['status' => 400]
+                );
+            }
+
+            $onepagecrm = Integrations\OnepageCRM::get_instance();
+            $result = $onepagecrm->verify_credentials($settings['api_key'], $settings['user_id']);
+
+            if (is_wp_error($result)) {
+                return $result;
+            }
+        }
+
         return new WP_REST_Response($result->get_data(), 200);
     }
 

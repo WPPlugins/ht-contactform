@@ -4,7 +4,7 @@ Tags: Contact Form, Form Builder, Forms, Custom Form, form
 Tags: Contact Form, Form Builder, Forms, Custom Form, form
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 2.4.1
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ HT Contact Form lets you design responsive forms quickly with drag & drop, spam 
 
 **HT Contact Form** is a powerful, lightweight, and easy-to-use **WordPress form plugin** that allows you to create stunning, professional contact forms in minutes—no coding required. Capture leads, collect feedback, connect with visitors, and grow your business effortlessly with forms that look and work beautifully on any device.
 
-Build beautiful custom forms instantly with the intuitive **drag-and-drop builder**. Select from **12+ ready-to-use input fields** to design **contact forms** that perfectly match your brand identity and website design.
+Build beautiful custom forms instantly with the intuitive **drag-and-drop builder**. Select from **29+ ready-to-use input fields** to design **contact forms** that perfectly match your brand identity and website design.
 
 HT Contact Form doesn’t just make form creation easy—it also ensures your data is protected. With features like **form entry storage**, **built-in spam protection**, and **Google reCAPTCHA integration**, your information stays safe while maintaining a seamless user experience.
 
@@ -28,7 +28,7 @@ A few helpful links here to get started 👇
 
 🛠️ **Drag & Drop Builder** – Effortlessly design professional forms using a clean and intuitive interface.
 
-🧩 **27+ Ready-to-Use Input Fields** – Choose from a variety of form elements to build any type of contact form to suit your needs.
+🧩 **29+ Ready-to-Use Input Fields** – Choose from a variety of form elements to build any type of contact form to suit your needs.
 
 💾 **Store Form Entries** – Never lose important submissions again! Automatically save all entries for future reference.
 
@@ -51,6 +51,10 @@ A few helpful links here to get started 👇
 📱 **Fully Responsive & Mobile Friendly** – Deliver a perfect form experience on every device, from desktops to smartphones.
 
 🎯 **Field Conditions Display** – Show/hide fields based on user input.
+
+🔁 **Repeater Field** – Allow users to dynamically add/remove repeatable field groups for collecting multiple sets of related information.
+
+📝 **Post Selection Field** – Enable users to select from WordPress posts or custom post types using a searchable dropdown.
 
 🌍 **Form Submission Restrictions** – Restrict form submissions based on IP address and country.
 
@@ -122,7 +126,9 @@ Create the perfect form for any purpose with our comprehensive collection of fie
 24. **Custom HTML**
 25. **Hidden**
 26. **Terms & Conditions**
-27. **Submit Button**
+27. **Repeater Field**
+28. **Post Selection Field**
+29. **Submit Button**
 
 ## 📈 3rd Party Integrations
 
@@ -138,7 +144,8 @@ HT Contact Form seamlessly integrates with popular services to help you streamli
 8. **Support Genix** – Create a support ticket from each form submission.
 9. **Brevo** – Send form data directly to your Brevo marketing platform.
 10. **Insightly** – Automatically push form entries to your Insightly CRM for lead management.
-11. **Webhook** – Send form data to any external URL using a custom webhook.
+11. **OnepageCRM** – Seamlessly integrate with OnepageCRM to manage contacts, deals, notes, and actions.
+12. **Webhook** – Send form data to any external URL using a custom webhook.
 
 == Other Projects ==
 We have a lot of plugins and extensions that might interest you. Try out other projects by following this link:
@@ -173,6 +180,11 @@ Needs assistance to use this plugin?
 Feel free to [Contact us](https://hasthemes.com/contact-us/)
 
 == Changelog ==
+
+= Version: 2.5.0 - Date: 05-Nov-2025 =
+* Added: Repeater Field - Create dynamic repeatable field groups.
+* Added: Post Selection Field - Select WordPress posts and custom post types via dropdown.
+* Added: OnepageCRM Integration - Full CRM integration with Contact, Deal, Note, and Action services.
 
 = Version: 2.4.1 - Date: 15-Sep-2025 =
 * Added: Rich text editor for the notification email body builder.

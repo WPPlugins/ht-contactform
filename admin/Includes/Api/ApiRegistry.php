@@ -10,6 +10,7 @@ use HTContactFormAdmin\Includes\Api\Endpoints\Integrations\Mailchimp;
 use HTContactFormAdmin\Includes\Api\Endpoints\Integrations\ActiveCampaign;
 use HTContactFormAdmin\Includes\Api\Endpoints\Integrations\MailerLite;
 use HTContactFormAdmin\Includes\Api\Endpoints\Integrations\ConstantContact;
+use HTContactFormAdmin\Includes\Api\Endpoints\Integrations\OnepageCRM;
 
 class ApiRegistry {
     private static $instance = null;
@@ -30,5 +31,6 @@ class ApiRegistry {
         Mailchimp::get_instance();
         ActiveCampaign::get_instance();
         MailerLite::get_instance();
+        OnepageCRM::get_instance();
     }
 }

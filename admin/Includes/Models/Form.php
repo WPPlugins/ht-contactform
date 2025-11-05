@@ -842,6 +842,7 @@ class Form {
                 
             case 'repeater':
             case 'cl_repeater':
+            case 'repeater_sub_fields':
                 return $this->sanitize_recursive($value);
                 
             case 'select':
