@@ -3,8 +3,8 @@ Contributors: htplugins, hasthemes, tarekht, zenaulislam, aslamhasib
 Tags: Contact Form, Form Builder, Forms, Custom Form, form
 Tags: Contact Form, Form Builder, Forms, Custom Form, form
 Requires at least: 5.0
-Tested up to: 6.8
-Stable tag: 2.5.0
+Tested up to: 6.9
+Stable tag: 2.5.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -180,6 +180,9 @@ Needs assistance to use this plugin?
 Feel free to [Contact us](https://hasthemes.com/contact-us/)
 
 == Changelog ==
+
+= Version: 2.5.1 - Date: 17-Nov-2025 =
+* Fixed: Select 2 not loading for post select field.
 
 = Version: 2.5.0 - Date: 05-Nov-2025 =
 * Added: Repeater Field - Create dynamic repeatable field groups.
