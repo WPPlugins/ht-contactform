@@ -4,7 +4,7 @@ Tags: Contact Form, Form Builder, Forms, Custom Form, form
 Tags: Contact Form, Form Builder, Forms, Custom Form, form
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 2.5.1
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ HT Contact Form lets you design responsive forms quickly with drag & drop, spam 
 
 **HT Contact Form** is a powerful, lightweight, and easy-to-use **WordPress form plugin** that allows you to create stunning, professional contact forms in minutes—no coding required. Capture leads, collect feedback, connect with visitors, and grow your business effortlessly with forms that look and work beautifully on any device.
 
-Build beautiful custom forms instantly with the intuitive **drag-and-drop builder**. Select from **29+ ready-to-use input fields** to design **contact forms** that perfectly match your brand identity and website design.
+Build beautiful custom forms instantly with the intuitive **drag-and-drop builder**. Select from **38+ ready-to-use input fields** to design **contact forms** that perfectly match your brand identity and website design.
 
 HT Contact Form doesn’t just make form creation easy—it also ensures your data is protected. With features like **form entry storage**, **built-in spam protection**, and **Google reCAPTCHA integration**, your information stays safe while maintaining a seamless user experience.
 
@@ -28,7 +28,7 @@ A few helpful links here to get started 👇
 
 🛠️ **Drag & Drop Builder** – Effortlessly design professional forms using a clean and intuitive interface.
 
-🧩 **29+ Ready-to-Use Input Fields** – Choose from a variety of form elements to build any type of contact form to suit your needs.
+🧩 **38+ Ready-to-Use Input Fields** – Choose from a variety of form elements to build any type of contact form to suit your needs.
 
 💾 **Store Form Entries** – Never lose important submissions again! Automatically save all entries for future reference.
 
@@ -128,7 +128,16 @@ Create the perfect form for any purpose with our comprehensive collection of fie
 26. **Terms & Conditions**
 27. **Repeater Field**
 28. **Post Selection Field**
-29. **Submit Button**
+29. **Rich Text Editor**
+30. **Signature**
+31. **Chained Select**
+32. **Color Picker**
+33. **Net Promoter Score (NPS)**
+34. **Section Break**
+35. **Save & Resume**
+36. **hCaptcha**
+37. **Action Hook**
+38. **Submit Button**
 
 ## 📈 3rd Party Integrations
 
@@ -180,6 +189,21 @@ Needs assistance to use this plugin?
 Feel free to [Contact us](https://hasthemes.com/contact-us/)
 
 == Changelog ==
+
+= Version: 2.6.0 - Date: 06-Jan-2026 =
+* Added: Rich Text Editor field with Quill-based WYSIWYG and configurable toolbar options.
+* Added: Signature field for capturing handwritten signatures using canvas.
+* Added: Chained Select field for multi-level dependent dropdowns with CSV data import.
+* Added: Color Picker field for color selection.
+* Added: Net Promoter Score (NPS) field for 0-10 customer feedback rating.
+* Added: Action Hook field for developers to trigger custom WordPress actions.
+* Added: Section Break field for visual section dividers with title and description.
+* Added: Save & Resume field allowing users to save form progress and continue later.
+* Added: hCaptcha field as a privacy-focused alternative to reCAPTCHA.
+* Added: reCAPTCHA multi-version support with separate v2 and v3 configuration.
+* Added: Secret key verification for reCAPTCHA and hCaptcha in settings.
+* Improved: Captcha fields now disabled in builder until properly configured.
+* Fixed: Select dropdown freeze in form editor when flip positioning triggered.
 
 = Version: 2.5.1 - Date: 17-Nov-2025 =
 * Fixed: Select 2 not loading for post select field.

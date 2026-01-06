@@ -48,8 +48,28 @@ class Form {
     }
 
     /**
+     * Check if reCAPTCHA field should be disabled in form builder
+     *
+     * @return bool True if disabled, false if enabled
+     */
+    private function is_recaptcha_disabled(): bool {
+        $active = $this->global_settings['captcha']['recaptcha_active_version'] ?? '';
+
+        if ($active === 'v2') {
+            return empty($this->global_settings['captcha']['recaptcha_v2_site_key']) ||
+                   empty($this->global_settings['captcha']['recaptcha_v2_secret_key']);
+        } elseif ($active === 'v3') {
+            return empty($this->global_settings['captcha']['recaptcha_v3_site_key']) ||
+                   empty($this->global_settings['captcha']['recaptcha_v3_secret_key']);
+        }
+
+        // Disabled if no version selected
+        return true;
+    }
+
+    /**
      * Get available form fields
-     * 
+     *
      * @return array Array of form fields
      */
     public function fields(): array {
@@ -450,13 +470,26 @@ class Form {
                 'id' => 'recaptcha',
                 'type' => 'recaptcha',
                 'label' => __('reCAPTCHA', 'ht-contactform'),
-                'disabled' => empty($this->global_settings['captcha']['recaptcha_secret_key']) || empty($this->global_settings['captcha']['recaptcha_site_key']),
+                'disabled' => $this->is_recaptcha_disabled(),
                 'disabled_data' => [
                     'title' => __('Configuration Required', 'ht-contactform'),
                     'message' => __('reCAPTCHA is not configured, please configure it in Global Settings > Captcha', 'ht-contactform'),
                 ],
                 'settings' => [
                     self::$field->name_attribute(['value' => 'g-recaptcha-response', 'disabled' => true]),
+                ],
+            ],
+            [
+                'id' => 'hcaptcha',
+                'type' => 'hcaptcha',
+                'label' => __('hCaptcha', 'ht-contactform'),
+                'disabled' => empty($this->global_settings['captcha']['hcaptcha_secret_key']) || empty($this->global_settings['captcha']['hcaptcha_site_key']),
+                'disabled_data' => [
+                    'title' => __('Configuration Required', 'ht-contactform'),
+                    'message' => __('hCaptcha is not configured, please configure it in Global Settings > Captcha', 'ht-contactform'),
+                ],
+                'settings' => [
+                    self::$field->name_attribute(['value' => 'h-captcha-response', 'disabled' => true]),
                 ],
             ],
             [
@@ -1769,6 +1802,451 @@ class Form {
                     self::$field->message(),
                     self::$field->message_position(),
                     self::$field->name_attribute(['value' => 'post_select']),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
+                'id' => 'section_break',
+                'type' => 'section_break',
+                'label' => __('Section Break', 'ht-contactform'),
+                'settings' => [
+                    self::$field->create([
+                        'id' => 'heading',
+                        'label' => __('Heading', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => __('Section Break', 'ht-contactform'),
+                    ]),
+                    self::$field->create([
+                        'id' => 'description',
+                        'label' => __('Description', 'ht-contactform'),
+                        'type' => 'richtext',
+                        'value' => __('Some description about this section break field.', 'ht-contactform'),
+                    ]),
+                    self::$field->create([
+                        'id' => 'divider_style',
+                        'label' => __('Divider Style', 'ht-contactform'),
+                        'type' => 'select',
+                        'value' => 'solid',
+                        'options' => [
+                            ['value' => 'none', 'label' => __('None', 'ht-contactform')],
+                            ['value' => 'solid', 'label' => __('Solid', 'ht-contactform')],
+                            ['value' => 'dashed', 'label' => __('Dashed', 'ht-contactform')],
+                            ['value' => 'dotted', 'label' => __('Dotted', 'ht-contactform')],
+                            ['value' => 'double', 'label' => __('Double', 'ht-contactform')],
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'divider_color',
+                        'label' => __('Divider Color', 'ht-contactform'),
+                        'type' => 'color',
+                        'value' => '#dddddd',
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'divider_style',
+                                    'value' => 'none',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'divider_width',
+                        'label' => __('Divider Width (px)', 'ht-contactform'),
+                        'type' => 'number',
+                        'value' => 3,
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'divider_style',
+                                    'value' => 'none',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'heading_alignment',
+                        'label' => __('Alignment', 'ht-contactform'),
+                        'type' => 'radio',
+                        'value' => 'left',
+                        'options' => [
+                            ['value' => 'left', 'label' => __('Left', 'ht-contactform')],
+                            ['value' => 'center', 'label' => __('Center', 'ht-contactform')],
+                            ['value' => 'right', 'label' => __('Right', 'ht-contactform')],
+                        ],
+                    ]),
+                    self::$field->class(),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
+                'id' => 'action_hook',
+                'type' => 'action_hook',
+                'label' => __('Action Hook', 'ht-contactform'),
+                'settings' => [
+                    self::$field->create([
+                        'id' => 'hook_name',
+                        'label' => __('Hook Name', 'ht-contactform'),
+                        'info' => __('The prefix "ht_form_" will be automatically added.', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => 'custom_hook',
+                    ]),
+                    self::$field->create([
+                        'id' => 'hook_instructions',
+                        'label' => __('Developer Instructions', 'ht-contactform'),
+                        'type' => 'html',
+                        'content' => '<p style="margin-bottom: 8px;">' . __('Use this hook to add dynamic content or execute custom code at this position in the form.', 'ht-contactform') . '</p>' .
+                            '<pre style="background: #f4f4f5; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 11px; line-height: 1.5;"><code>' .
+                            "add_action('ht_form_{hook_name}', 'my_custom_callback', 10, 2);\n\n" .
+                            "function my_custom_callback(\$field_id, \$settings) {\n" .
+                            "    // Your custom code here\n" .
+                            "    echo '&lt;div&gt;Custom content&lt;/div&gt;';\n" .
+                            "}</code></pre>" .
+                            '<p style="margin-top: 8px; font-style: italic;">' . __('Replace {hook_name} with your actual hook name.', 'ht-contactform') . '</p>',
+                    ]),
+                    self::$field->class(),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
+                'id' => 'color',
+                'type' => 'color',
+                'label' => __('Color Picker', 'ht-contactform'),
+                'settings' => [
+                    self::$field->admin_label(['value' => __('Color', 'ht-contactform')]),
+                    self::$field->label(['value' => __('Select Color', 'ht-contactform')]),
+                    self::$field->label_position(),
+                    self::$field->label_hide(),
+                    self::$field->required(),
+                    self::$field->required_message(),
+                    self::$field->create([
+                        'id' => 'default_color',
+                        'label' => __('Default Color', 'ht-contactform'),
+                        'type' => 'color',
+                        'value' => '#000000',
+                    ]),
+                    self::$field->size(),
+                    self::$field->class(),
+                    self::$field->message(),
+                    self::$field->message_position(),
+                    self::$field->name_attribute(['value' => 'color']),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
+                'id' => 'nps',
+                'type' => 'nps',
+                'label' => __('Net Promoter Score', 'ht-contactform'),
+                'settings' => [
+                    self::$field->admin_label(['value' => __('Net Promoter Score', 'ht-contactform')]),
+                    self::$field->label(['value' => __('How likely are you to recommend us?', 'ht-contactform')]),
+                    self::$field->label_position(),
+                    self::$field->label_hide(),
+                    self::$field->required(),
+                    self::$field->required_message(),
+                    self::$field->create([
+                        'id' => 'show_labels',
+                        'label' => __('Show Scale Labels', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'low_label',
+                        'label' => __('Low Label', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => __('Not at all likely', 'ht-contactform'),
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'show_labels',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'high_label',
+                        'label' => __('High Label', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => __('Extremely likely', 'ht-contactform'),
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'show_labels',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'color_coding',
+                        'label' => __('Color Coding', 'ht-contactform'),
+                        'info' => __('Red (0-6 detractors), Yellow (7-8 passives), Green (9-10 promoters)', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                    ]),
+                    self::$field->size(),
+                    self::$field->class(),
+                    self::$field->message(),
+                    self::$field->message_position(),
+                    self::$field->name_attribute(['value' => 'nps_score']),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
+                'id' => 'richtext',
+                'type' => 'richtext',
+                'label' => __('Rich Text Editor', 'ht-contactform'),
+                'settings' => [
+                    self::$field->admin_label(['value' => __('Rich Text', 'ht-contactform')]),
+                    self::$field->label(['value' => __('Content', 'ht-contactform')]),
+                    self::$field->label_position(),
+                    self::$field->label_hide(),
+                    self::$field->placeholder(['value' => __('Enter your content here...', 'ht-contactform')]),
+                    self::$field->required(),
+                    self::$field->required_message(),
+                    self::$field->create([
+                        'id' => 'toolbar',
+                        'label' => __('Toolbar Options', 'ht-contactform'),
+                        'type' => 'select',
+                        'value' => 'basic',
+                        'options' => [
+                            ['value' => 'minimal', 'label' => __('Minimal (Bold, Italic, Link)', 'ht-contactform')],
+                            ['value' => 'basic', 'label' => __('Basic (+ Lists, Headings)', 'ht-contactform')],
+                            ['value' => 'full', 'label' => __('Full (All formatting)', 'ht-contactform')],
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'min_height',
+                        'label' => __('Min Height (px)', 'ht-contactform'),
+                        'type' => 'number',
+                        'value' => 150,
+                    ]),
+                    self::$field->create([
+                        'id' => 'max_length',
+                        'label' => __('Max Characters', 'ht-contactform'),
+                        'info' => __('Leave empty for unlimited', 'ht-contactform'),
+                        'type' => 'number',
+                        'value' => '',
+                    ]),
+                    self::$field->size(),
+                    self::$field->class(),
+                    self::$field->message(),
+                    self::$field->message_position(),
+                    self::$field->name_attribute(['value' => 'richtext_content']),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
+                'id' => 'signature',
+                'type' => 'signature',
+                'label' => __('Signature', 'ht-contactform'),
+                'settings' => [
+                    self::$field->admin_label(['value' => __('Signature', 'ht-contactform')]),
+                    self::$field->label(['value' => __('Your Signature', 'ht-contactform')]),
+                    self::$field->label_position(),
+                    self::$field->label_hide(),
+                    self::$field->required(),
+                    self::$field->required_message(),
+                    self::$field->create([
+                        'id' => 'canvas_width',
+                        'label' => __('Width', 'ht-contactform'),
+                        'info' => __('Use 0 for 100% width', 'ht-contactform'),
+                        'type' => 'number',
+                        'value' => 0,
+                    ]),
+                    self::$field->create([
+                        'id' => 'canvas_height',
+                        'label' => __('Height (px)', 'ht-contactform'),
+                        'type' => 'number',
+                        'value' => 200,
+                    ]),
+                    self::$field->create([
+                        'id' => 'pen_color',
+                        'label' => __('Pen Color', 'ht-contactform'),
+                        'type' => 'color',
+                        'value' => '#000000',
+                    ]),
+                    self::$field->create([
+                        'id' => 'background_color',
+                        'label' => __('Background Color', 'ht-contactform'),
+                        'type' => 'color',
+                        'value' => '#ffffff',
+                    ]),
+                    self::$field->create([
+                        'id' => 'pen_width',
+                        'label' => __('Pen Width', 'ht-contactform'),
+                        'type' => 'number',
+                        'value' => 2,
+                    ]),
+                    self::$field->create([
+                        'id' => 'show_clear_button',
+                        'label' => __('Show Clear Button', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'clear_button_text',
+                        'label' => __('Clear Button Text', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => __('Clear', 'ht-contactform'),
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                ['id' => 'show_clear_button', 'value' => true, 'compare' => '=='],
+                            ],
+                        ],
+                    ]),
+                    self::$field->class(),
+                    self::$field->message(),
+                    self::$field->message_position(),
+                    self::$field->name_attribute(['value' => 'signature']),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
+                'id' => 'chained_select',
+                'type' => 'chained_select',
+                'label' => __('Chained Select', 'ht-contactform'),
+                'settings' => [
+                    self::$field->admin_label(['value' => __('Chained Select', 'ht-contactform')]),
+                    self::$field->label(['value' => __('Select Options', 'ht-contactform')]),
+                    self::$field->label_position(),
+                    self::$field->label_hide(),
+                    self::$field->required(),
+                    self::$field->required_message(),
+                    self::$field->placeholder(['value' => __('Select...', 'ht-contactform')]),
+                    self::$field->create([
+                        'id' => 'chained_data_input',
+                        'label' => __('CSV Data', 'ht-contactform'),
+                        'info' => __('Upload a CSV file. First row = dropdown labels, data rows = option values. Supports unlimited columns (Year,Make,Model,Trim...)', 'ht-contactform'),
+                        'type' => 'chained_data',
+                        'value' => [],
+                    ]),
+                    self::$field->create([
+                        'id' => 'layout',
+                        'label' => __('Layout', 'ht-contactform'),
+                        'type' => 'select',
+                        'value' => 'vertical',
+                        'options' => [
+                            ['value' => 'vertical', 'label' => __('Stacked', 'ht-contactform')],
+                            ['value' => 'horizontal', 'label' => __('Side by Side', 'ht-contactform')],
+                        ],
+                    ]),
+                    self::$field->size(),
+                    self::$field->class(),
+                    self::$field->message(),
+                    self::$field->message_position(),
+                    self::$field->name_attribute(['value' => 'chained_select']),
+                    self::$field->enable_condition(),
+                    self::$field->conditional_match(),
+                    self::$field->conditional_logic(),
+                ],
+            ],
+            [
+                'id' => 'save_resume',
+                'type' => 'save_resume',
+                'label' => __('Save & Resume', 'ht-contactform'),
+                'settings' => [
+                    self::$field->create([
+                        'id' => 'save_button_text',
+                        'label' => __('Save Button Text', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => __('Save Progress', 'ht-contactform'),
+                    ]),
+                    self::$field->create([
+                        'id' => 'save_button_style',
+                        'label' => __('Button Style', 'ht-contactform'),
+                        'type' => 'select',
+                        'value' => 'default',
+                        'options' => [
+                            ['value' => 'default', 'label' => __('Default', 'ht-contactform')],
+                            ['value' => 'outline', 'label' => __('Outline', 'ht-contactform')],
+                            ['value' => 'subtle', 'label' => __('Subtle', 'ht-contactform')],
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'save_button_align',
+                        'label' => __('Button Alignment', 'ht-contactform'),
+                        'type' => 'radio',
+                        'value' => 'left',
+                        'options' => [
+                            ['value' => 'left', 'label' => __('Left', 'ht-contactform')],
+                            ['value' => 'center', 'label' => __('Center', 'ht-contactform')],
+                            ['value' => 'right', 'label' => __('Right', 'ht-contactform')],
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'draft_expiry_days',
+                        'label' => __('Draft Expiry (Days)', 'ht-contactform'),
+                        'info' => __('Number of days before saved drafts expire. Default: 30 days.', 'ht-contactform'),
+                        'type' => 'number',
+                        'value' => 30,
+                    ]),
+                    self::$field->create([
+                        'id' => 'show_email_option',
+                        'label' => __('Show Email Option', 'ht-contactform'),
+                        'info' => __('Allow users to email the resume link to themselves.', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'email_button_text',
+                        'label' => __('Email Button Text', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => __('Email me the link', 'ht-contactform'),
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'show_email_option',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'success_message',
+                        'label' => __('Success Message', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => __('Your progress has been saved!', 'ht-contactform'),
+                    ]),
+                    self::$field->create([
+                        'id' => 'copy_link_text',
+                        'label' => __('Copy Link Button Text', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => __('Copy Resume Link', 'ht-contactform'),
+                    ]),
+                    self::$field->create([
+                        'id' => 'resume_notice_text',
+                        'label' => __('Resume Notice Text', 'ht-contactform'),
+                        'info' => __('Message shown when user resumes a saved form.', 'ht-contactform'),
+                        'type' => 'input',
+                        'value' => __('Resuming your saved progress...', 'ht-contactform'),
+                    ]),
+                    self::$field->class(),
                     self::$field->enable_condition(),
                     self::$field->conditional_match(),
                     self::$field->conditional_logic(),
@@ -3378,73 +3856,118 @@ class Form {
                 'id' => 'captcha',
                 'label' => __('Captcha', 'ht-contactform'),
                 'settings' => [
+                    // reCAPTCHA Section Title
                     self::$field->create([
-                        'id' => 'captcha_type',
-                        // 'label' => __('Captcha Type', 'ht-contactform'),
+                        'id' => 'recaptcha_title',
+                        'type' => 'title',
+                        'label' => __('Google reCAPTCHA', 'ht-contactform'),
+                    ]),
+                    // Default Version Selector (Button style)
+                    self::$field->create([
+                        'id' => 'recaptcha_active_version',
+                        'label' => __('Default Version', 'ht-contactform'),
                         'type' => 'radio_card',
+                        'info' => __('Select which reCAPTCHA version to use on forms.', 'ht-contactform'),
                         'options' => [
                             [
-                                'value' => 'reCAPTCHA',
-                                'label' => __('reCAPTCHA', 'ht-contactform')
-                            ],
-                        ],
-                        'value' => 'reCAPTCHA',
-                    ]),
-                    self::$field->create([
-                        'id' => 'recaptcha_version',
-                        'type' => 'radio',
-                        'options' => [
-                            [
-                                'value' => 'reCAPTCHAv2',
-                                'label' => __('Google reCAPTCHA v2', 'ht-contactform')
+                                'value' => 'v2',
+                                'label' => __('reCAPTCHA v2', 'ht-contactform'),
+                                'description' => __('Checkbox challenge', 'ht-contactform'),
                             ],
                             [
-                                'value' => 'reCAPTCHAv3',
-                                'label' => __('Google reCAPTCHA v3', 'ht-contactform')
+                                'value' => 'v3',
+                                'label' => __('reCAPTCHA v3', 'ht-contactform'),
+                                'description' => __('Invisible verification', 'ht-contactform'),
                             ]
                         ],
-                        'value' => 'reCAPTCHAv2',
-                        'dependency' => [
-                            'relation' => 'AND',
-                            'rules' => [
-                                [
-                                    'id' => 'captcha_type',
-                                    'value' => 'reCAPTCHA',
-                                    'compare' => '==',
-                                ]
-                            ]
-                        ]
+                        'value' => 'v2',
                     ]),
+                    // V2 Section (show only when v2 is active)
+                    // self::$field->create([
+                    //     'id' => 'recaptcha_v2_title',
+                    //     'type' => 'title',
+                    //     'label' => __('reCAPTCHA v2 (Checkbox)', 'ht-contactform'),
+                    //     'dependency' => [
+                    //         'relation' => 'AND',
+                    //         'rules' => [
+                    //             ['id' => 'recaptcha_active_version', 'value' => 'v2', 'compare' => '==']
+                    //         ]
+                    //     ],
+                    // ]),
                     self::$field->create([
-                        'id' => 'recaptcha_site_key',
+                        'id' => 'recaptcha_v2_site_key',
                         'label' => __('Site Key', 'ht-contactform'),
                         'value' => '',
                         'dependency' => [
                             'relation' => 'AND',
                             'rules' => [
-                                [
-                                    'id' => 'captcha_type',
-                                    'value' => 'reCAPTCHA',
-                                    'compare' => '==',
-                                ]
+                                ['id' => 'recaptcha_active_version', 'value' => 'v2', 'compare' => '==']
                             ]
-                        ]
+                        ],
                     ]),
                     self::$field->create([
-                        'id' => 'recaptcha_secret_key',
+                        'id' => 'recaptcha_v2_secret_key',
                         'label' => __('Secret Key', 'ht-contactform'),
                         'type' => 'password',
                         'value' => '',
                         'dependency' => [
                             'relation' => 'AND',
                             'rules' => [
-                                [
-                                    'id' => 'captcha_type',
-                                    'value' => 'reCAPTCHA',
-                                    'compare' => '==',
-                                ]
+                                ['id' => 'recaptcha_active_version', 'value' => 'v2', 'compare' => '==']
                             ]
-                        ]
+                        ],
+                    ]),
+                    // V3 Section (show only when v3 is active)
+                    // self::$field->create([
+                    //     'id' => 'recaptcha_v3_title',
+                    //     'type' => 'title',
+                    //     'label' => __('reCAPTCHA v3 (Invisible)', 'ht-contactform'),
+                    //     'dependency' => [
+                    //         'relation' => 'AND',
+                    //         'rules' => [
+                    //             ['id' => 'recaptcha_active_version', 'value' => 'v3', 'compare' => '==']
+                    //         ]
+                    //     ],
+                    // ]),
+                    self::$field->create([
+                        'id' => 'recaptcha_v3_site_key',
+                        'label' => __('Site Key', 'ht-contactform'),
+                        'value' => '',
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                ['id' => 'recaptcha_active_version', 'value' => 'v3', 'compare' => '==']
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'recaptcha_v3_secret_key',
+                        'label' => __('Secret Key', 'ht-contactform'),
+                        'type' => 'password',
+                        'value' => '',
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                ['id' => 'recaptcha_active_version', 'value' => 'v3', 'compare' => '==']
+                            ]
+                        ],
+                    ]),
+                    // hCaptcha Section
+                    self::$field->create([
+                        'id' => 'hcaptcha_title',
+                        'type' => 'title',
+                        'label' => __('hCaptcha', 'ht-contactform'),
+                    ]),
+                    self::$field->create([
+                        'id' => 'hcaptcha_site_key',
+                        'label' => __('Site Key', 'ht-contactform'),
+                        'value' => '',
+                    ]),
+                    self::$field->create([
+                        'id' => 'hcaptcha_secret_key',
+                        'label' => __('Secret Key', 'ht-contactform'),
+                        'type' => 'password',
+                        'value' => '',
                     ]),
                 ]
             ],

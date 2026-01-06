@@ -76,8 +76,13 @@ $footer_text = $args['footer_text'] ?? '';
                                     $display_value = $value;
 
                                     if(is_array($value) && !empty($value)) {
+                                        // Handle chained_select - join level values with " > "
+                                        if($field_type === 'chained_select') {
+                                            $level_values = array_filter(array_values($value));
+                                            $display_value = implode(' > ', $level_values);
+                                        }
                                         // Check if it's a repeater field (array of objects)
-                                        if($field_type === 'repeater' && isset($value[0]) && is_array($value[0])) {
+                                        else if($field_type === 'repeater' && isset($value[0]) && is_array($value[0])) {
                                             $repeater_html = '<table style="width: 100%; border-collapse: collapse; margin-top: 5px;">';
                                             $repeater_html .= '<thead><tr style="background-color: #f0f0f0;">';
 
@@ -112,6 +117,34 @@ $footer_text = $args['footer_text'] ?? '';
                                         $display_value = nl2br(esc_html($value));
                                     }
 
+                                    // Flag for pre-sanitized content (richtext)
+                                    $is_pre_sanitized = false;
+
+                                    if($field_type === 'richtext') {
+                                        // Rich text is already sanitized in Submission.php, output as-is
+                                        $display_value = $value;
+                                        $is_pre_sanitized = true;
+                                    }
+
+                                    if($field_type === 'signature' && !empty($value)) {
+                                        // Render signature as image
+                                        $display_value = '<img src="' . esc_url($value) . '" alt="' . esc_attr__('Signature', 'ht-contactform') . '" style="max-width: 300px; height: auto; border: 1px solid #e1e1e1; border-radius: 4px;" />';
+                                    }
+
+                                    if(($field_type === 'file_upload' || $field_type === 'image_upload') && !empty($value)) {
+                                        // Render file/image uploads as links with filename as text
+                                        if(is_array($value)) {
+                                            $links = array_map(function($url) {
+                                                $filename = basename(wp_parse_url($url, PHP_URL_PATH));
+                                                return '<a href="' . esc_url($url) . '" target="_blank" style="color: #555555; text-decoration: none; border-bottom: 1px solid #555555;">' . esc_html($filename) . '</a>';
+                                            }, $value);
+                                            $display_value = implode('<br>', $links);
+                                        } else {
+                                            $filename = basename(wp_parse_url($value, PHP_URL_PATH));
+                                            $display_value = '<a href="' . esc_url($value) . '" target="_blank" style="color: #555555; text-decoration: none; border-bottom: 1px solid #555555;">' . esc_html($filename) . '</a>';
+                                        }
+                                    }
+
                                     if($field_type === 'ratings') {
                                         $options = $current_field['settings']['options'] ?? [];
                                         $rating_label = '';
@@ -129,7 +162,14 @@ $footer_text = $args['footer_text'] ?? '';
                                             <?php echo esc_html($field_admin_label); ?>:
                                         </th>
                                         <td style="padding: 12px 15px; border-bottom: 1px solid #e1e1e1; vertical-align: top; color: #333333; font-size: 14px;">
-                                            <?php echo wp_kses_post($display_value); ?>
+                                            <?php
+                                            if ($is_pre_sanitized) {
+                                                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                                echo $display_value;
+                                            } else {
+                                                echo wp_kses_post($display_value);
+                                            }
+                                            ?>
                                         </td>
                                     </tr>
                                     <?php
