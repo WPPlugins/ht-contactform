@@ -256,10 +256,10 @@ class ShortCode {
                 continue;
             }
 
-            $this->manage_field_assets($field_type);
+            $this->manage_field_assets($field_type, $field_settings);
             if($field_type === 'repeater') {
                 foreach ($field_settings['sub_fields'] as $sub_field) {
-                    $this->manage_field_assets($sub_field['type']);
+                    $this->manage_field_assets($sub_field['type'], $sub_field['settings'] ?? []);
                 }
             }
 
@@ -309,7 +309,7 @@ class ShortCode {
      * @param string $field_type Field type
      * @return void
      */
-    private function manage_field_assets($field_type) {
+    private function manage_field_assets($field_type, $field_settings) {
         if($field_type === 'dropdown' || $field_type === 'multiple_choices' || $field_type === 'post_select') {
             $this->assets[] = 'select';
         }
@@ -461,7 +461,7 @@ class ShortCode {
         }
 
         // Check form restrictions
-        $settings = $form['settings'] ?? [];
+        $settings = $form['settings'] ?? (object)[];
         $restriction_settings = $settings->form_restriction['settings'] ?? [];
         // IP restrictions
         if(!empty($restriction_settings['enable_ip_restriction'])) {
@@ -479,9 +479,6 @@ class ShortCode {
                 exit;
             }
         }
-
-        // Get form settings
-        $settings = $form['settings'] ?? (object)[];
         
         // Check for minimum submission time if enabled
         $spam_settings = $settings->spam_protection['settings'] ?? [];
@@ -514,7 +511,7 @@ class ShortCode {
 
         // Verify hCaptcha first if configured (hCaptcha may also send g-recaptcha-response for compatibility)
         if($hcaptcha_configured && isset($_POST['h-captcha-response'])) {
-            $hcaptcha_result = Helper::validate_hcaptcha($_POST['h-captcha-response']);
+            $hcaptcha_result = Helper::validate_hcaptcha(sanitize_text_field(wp_unslash($_POST['h-captcha-response'])));
             if ($hcaptcha_result !== true) {
                 wp_redirect($this->add_url_param(wp_get_referer(), 'form_error', $hcaptcha_result['code']));
                 exit;
@@ -522,7 +519,7 @@ class ShortCode {
         }
         // Verify reCAPTCHA only if configured and hCaptcha response is not present
         elseif($recaptcha_configured && isset($_POST['g-recaptcha-response'])) {
-            $recaptcha_result = Helper::validate_recaptcha($_POST['g-recaptcha-response']);
+            $recaptcha_result = Helper::validate_recaptcha(sanitize_text_field(wp_unslash($_POST['g-recaptcha-response'])));
             if ($recaptcha_result !== true) {
                 wp_redirect($this->add_url_param(wp_get_referer(), 'form_error', $recaptcha_result['code']));
                 exit;
@@ -530,7 +527,8 @@ class ShortCode {
         }
 
         // Process the form submission
-        $form_data = $_POST;
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce already verified above
+        $form_data = wp_unslash($_POST);
         unset($form_data['action'], $form_data['ht_form_nonce'], $form_data['ht_form_id']);
 
         // Remove honeypot field from the submission data

@@ -3752,6 +3752,903 @@ class Form {
             ],
             'insightly' => Insightly::get_instance()->get_configs(),
             'onepagecrm' => OnepageCRM::get_instance()->get_configs(),
+            'getresponse' => [
+                'id' => 'getresponse',
+                'label' => __('GetResponse', 'ht-contactform'),
+                'value' => [
+                    'enabled' => false,
+                    'name' => '',
+                    'campaign_id' => '',
+                    'merge_fields' => [],
+                    'day_of_cycle' => '',
+                    'tags' => [],
+                ],
+                'fields' => [
+                    self::$field->create([
+                        'id' => 'enabled',
+                        'label' => __('Enable GetResponse', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                        'callback' => 'rest_sanitize_boolean',
+                    ]),
+                    self::$field->create([
+                        'id' => 'name',
+                        'label' => __('Integration Name', 'ht-contactform'),
+                        'info' => __('Enter a unique name for the GetResponse integration to identify it.', 'ht-contactform'),
+                        'value' => __('GetResponse Integration Feed', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'campaign_id',
+                        'label' => __('GetResponse Campaign', 'ht-contactform'),
+                        'info' => __('Select the GetResponse campaign (list) to which contacts will be added.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        "type" => "select",
+                        "options" => [],
+                    ]),
+                    self::$field->create([
+                        'id' => 'merge_fields',
+                        'label' => __('Map Fields', 'ht-contactform'),
+                        'info' => __('Map your form fields to GetResponse contact fields.', 'ht-contactform'),
+                        'required' => true,
+                        "type" => "custom",
+                        "value" => [],
+                        "fields" => [
+                            self::$field->create([
+                                'id' => 'value',
+                                'placeholder' => __('Type or select smart tags.', 'ht-contactform'),
+                                'callback' => 'sanitize_text_field',
+                                'support' => ['tags'],
+                            ]),
+                        ],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'campaign_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'day_of_cycle',
+                        'label' => __('Day of Cycle', 'ht-contactform'),
+                        'info' => __('Set the autoresponder day of cycle for the contact (0-1000, optional).', 'ht-contactform'),
+                        'callback' => 'absint',
+                        "type" => "number",
+                        "value" => '',
+                        "min" => 0,
+                        "max" => 1000,
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'campaign_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'tags',
+                        'label' => __('Tags', 'ht-contactform'),
+                        'info' => __('Select tags to apply to contacts added via this integration.', 'ht-contactform'),
+                        "type" => "multiselect",
+                        "multiple" => true,
+                        "options" => [],
+                        "value" => [],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'campaign_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                ]
+            ],
+            'drip' => [
+                'id' => 'drip',
+                'label' => __('Drip', 'ht-contactform'),
+                'value' => [
+                    'enabled' => false,
+                    'name' => '',
+                    'account_id' => '',
+                    'merge_fields' => [],
+                    'tags' => '',
+                ],
+                'fields' => [
+                    self::$field->create([
+                        'id' => 'enabled',
+                        'label' => __('Enable Drip', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                        'callback' => 'rest_sanitize_boolean',
+                    ]),
+                    self::$field->create([
+                        'id' => 'name',
+                        'label' => __('Integration Name', 'ht-contactform'),
+                        'info' => __('Enter a unique name for the Drip integration to identify it.', 'ht-contactform'),
+                        'value' => __('Drip Integration Feed', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'account_id',
+                        'label' => __('Drip Account', 'ht-contactform'),
+                        'info' => __('Select the Drip account to use.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        "type" => "select",
+                        "options" => [],
+                    ]),
+                    self::$field->create([
+                        'id' => 'merge_fields',
+                        'label' => __('Map Fields', 'ht-contactform'),
+                        'info' => __('Map your form fields to Drip subscriber fields.', 'ht-contactform'),
+                        'required' => true,
+                        "type" => "custom",
+                        "value" => [],
+                        "fields" => [
+                            self::$field->create([
+                                'id' => 'value',
+                                'placeholder' => __('Type or select smart tags.', 'ht-contactform'),
+                                'callback' => 'sanitize_text_field',
+                                'support' => ['tags'],
+                            ]),
+                        ],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'account_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'tags',
+                        'label' => __('Tags', 'ht-contactform'),
+                        'info' => __('Comma-separated tags. Use smart tags like {input.fieldname}', 'ht-contactform'),
+                        'type' => 'input',
+                        'placeholder' => 'newsletter, vip, {input.interest}',
+                        'value' => '',
+                        'callback' => 'sanitize_text_field',
+                        'support' => ['tags'],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'account_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                ]
+            ],
+            'moosend' => [
+                'id' => 'moosend',
+                'label' => __('Moosend', 'ht-contactform'),
+                'value' => [
+                    'enabled' => false,
+                    'name' => '',
+                    'list_id' => '',
+                    'double_opt_in' => false,
+                    'merge_fields' => [],
+                ],
+                'fields' => [
+                    self::$field->create([
+                        'id' => 'enabled',
+                        'label' => __('Enable Moosend', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                        'callback' => 'rest_sanitize_boolean',
+                    ]),
+                    self::$field->create([
+                        'id' => 'name',
+                        'label' => __('Integration Name', 'ht-contactform'),
+                        'info' => __('Enter a unique name for the Moosend integration to identify it.', 'ht-contactform'),
+                        'value' => __('Moosend Integration Feed', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'list_id',
+                        'label' => __('Mailing List', 'ht-contactform'),
+                        'info' => __('Select the Moosend mailing list to which contacts will be added.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        "type" => "select",
+                        "options" => [],
+                    ]),
+                    self::$field->create([
+                        'id' => 'double_opt_in',
+                        'label' => __('Double Opt-In', 'ht-contactform'),
+                        'info' => __('When enabled, new subscribers will receive a confirmation email. Note: Double opt-in must also be enabled in your Moosend mailing list settings.', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => false,
+                        'callback' => 'rest_sanitize_boolean',
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'list_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'merge_fields',
+                        'label' => __('Map Fields', 'ht-contactform'),
+                        'info' => __('Map your form fields to Moosend subscriber fields.', 'ht-contactform'),
+                        'required' => true,
+                        "type" => "custom",
+                        "value" => [],
+                        "fields" => [
+                            self::$field->create([
+                                'id' => 'value',
+                                'placeholder' => __('Type or select smart tags.', 'ht-contactform'),
+                                'callback' => 'sanitize_text_field',
+                                'support' => ['tags'],
+                            ]),
+                        ],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'list_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                ]
+            ],
+            'icontact' => [
+                'id' => 'icontact',
+                'label' => __('iContact', 'ht-contactform'),
+                'value' => [
+                    'enabled' => false,
+                    'name' => '',
+                    'list_id' => '',
+                    'merge_fields' => [],
+                ],
+                'fields' => [
+                    self::$field->create([
+                        'id' => 'enabled',
+                        'label' => __('Enable iContact', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                        'callback' => 'rest_sanitize_boolean',
+                    ]),
+                    self::$field->create([
+                        'id' => 'name',
+                        'label' => __('Integration Name', 'ht-contactform'),
+                        'info' => __('Enter a unique name for the iContact integration to identify it.', 'ht-contactform'),
+                        'value' => __('iContact Integration Feed', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'list_id',
+                        'label' => __('Contact List', 'ht-contactform'),
+                        'info' => __('Select the iContact list to which contacts will be added.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        "type" => "select",
+                        "options" => [],
+                    ]),
+                    self::$field->create([
+                        'id' => 'merge_fields',
+                        'label' => __('Map Fields', 'ht-contactform'),
+                        'info' => __('Map your form fields to iContact contact fields.', 'ht-contactform'),
+                        'required' => true,
+                        "type" => "custom",
+                        "value" => [],
+                        "fields" => [
+                            self::$field->create([
+                                'id' => 'value',
+                                'placeholder' => __('Type or select smart tags.', 'ht-contactform'),
+                                'callback' => 'sanitize_text_field',
+                                'support' => ['tags'],
+                            ]),
+                        ],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'list_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                ]
+            ],
+            'mailpoet' => [
+                'id' => 'mailpoet',
+                'label' => __('MailPoet', 'ht-contactform'),
+                'value' => [
+                    'enabled' => false,
+                    'name' => '',
+                    'list_id' => '',
+                    'double_opt_in' => false,
+                    'merge_fields' => [],
+                ],
+                'fields' => [
+                    self::$field->create([
+                        'id' => 'enabled',
+                        'label' => __('Enable MailPoet', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                        'callback' => 'rest_sanitize_boolean',
+                    ]),
+                    self::$field->create([
+                        'id' => 'name',
+                        'label' => __('Integration Name', 'ht-contactform'),
+                        'info' => __('Enter a unique name for the MailPoet integration to identify it.', 'ht-contactform'),
+                        'value' => __('MailPoet Integration Feed', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'list_id',
+                        'label' => __('Mailing List', 'ht-contactform'),
+                        'info' => __('Select the MailPoet list to which subscribers will be added.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        "type" => "select",
+                        "options" => [],
+                    ]),
+                    self::$field->create([
+                        'id' => 'double_opt_in',
+                        'label' => __('Enable Double Opt-In', 'ht-contactform'),
+                        'info' => __('Send a confirmation email to subscribers before adding them to the list.', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => false,
+                        'callback' => 'rest_sanitize_boolean',
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'list_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'merge_fields',
+                        'label' => __('Map Fields', 'ht-contactform'),
+                        'info' => __('Map your form fields to MailPoet subscriber fields.', 'ht-contactform'),
+                        'required' => true,
+                        "type" => "custom",
+                        "value" => [],
+                        "fields" => [
+                            self::$field->create([
+                                'id' => 'value',
+                                'placeholder' => __('Type or select smart tags.', 'ht-contactform'),
+                                'callback' => 'sanitize_text_field',
+                                'support' => ['tags'],
+                            ]),
+                        ],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'list_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                ]
+            ],
+            'notion' => [
+                'id' => 'notion',
+                'label' => __('Notion', 'ht-contactform'),
+                'value' => [
+                    'enabled' => false,
+                    'name' => '',
+                    'database_id' => '',
+                    'merge_fields' => [],
+                    'property_types' => [],
+                ],
+                'fields' => [
+                    self::$field->create([
+                        'id' => 'enabled',
+                        'label' => __('Enable Notion', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                        'callback' => 'rest_sanitize_boolean',
+                    ]),
+                    self::$field->create([
+                        'id' => 'name',
+                        'label' => __('Integration Name', 'ht-contactform'),
+                        'info' => __('Enter a unique name for the Notion integration to identify it.', 'ht-contactform'),
+                        'value' => __('Notion Integration Feed', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'database_id',
+                        'label' => __('Database', 'ht-contactform'),
+                        'info' => __('Select the Notion database to add entries to. Make sure the database is shared with your integration.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        "type" => "select",
+                        "options" => [],
+                    ]),
+                    self::$field->create([
+                        'id' => 'merge_fields',
+                        'label' => __('Map Fields', 'ht-contactform'),
+                        'info' => __('Map your form fields to Notion database properties.', 'ht-contactform'),
+                        'required' => true,
+                        "type" => "custom",
+                        "value" => [],
+                        "fields" => [
+                            self::$field->create([
+                                'id' => 'value',
+                                'placeholder' => __('Type or select smart tags.', 'ht-contactform'),
+                                'callback' => 'sanitize_text_field',
+                                'support' => ['tags'],
+                            ]),
+                        ],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'database_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'property_types',
+                        'type' => 'hidden',
+                        'value' => [],
+                    ]),
+                ]
+            ],
+            'trello' => [
+                'id' => 'trello',
+                'label' => __('Trello', 'ht-contactform'),
+                'value' => [
+                    'enabled' => false,
+                    'name' => '',
+                    'board_id' => '',
+                    'list_id' => '',
+                    'card_name' => '',
+                    'card_desc' => '',
+                    'card_due' => '',
+                    'card_labels' => [],
+                    'card_position' => 'bottom',
+                ],
+                'fields' => [
+                    self::$field->create([
+                        'id' => 'enabled',
+                        'label' => __('Enable Trello', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                        'callback' => 'rest_sanitize_boolean',
+                    ]),
+                    self::$field->create([
+                        'id' => 'name',
+                        'label' => __('Integration Name', 'ht-contactform'),
+                        'info' => __('Enter a unique name for the Trello integration to identify it.', 'ht-contactform'),
+                        'value' => __('Trello Integration Feed', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'board_id',
+                        'label' => __('Board', 'ht-contactform'),
+                        'info' => __('Select the Trello board where cards will be created.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        'type' => 'select',
+                        'options' => [],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'list_id',
+                        'label' => __('List', 'ht-contactform'),
+                        'info' => __('Select the list within the board where cards will be added.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        'type' => 'select',
+                        'options' => [],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'board_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'card_name',
+                        'label' => __('Card Name', 'ht-contactform'),
+                        'info' => __('Enter the card title. You can use smart tags.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        'support' => ['tags'],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'list_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'card_desc',
+                        'label' => __('Card Description', 'ht-contactform'),
+                        'info' => __('Enter the card description. You can use smart tags.', 'ht-contactform'),
+                        'callback' => 'sanitize_textarea_field',
+                        'type' => 'textarea',
+                        'support' => ['tags'],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'list_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'card_due',
+                        'label' => __('Due Date', 'ht-contactform'),
+                        'info' => __('Set a due date for the card. Use a date smart tag or enter a date format like "+7 days".', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'support' => ['tags'],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'list_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'card_labels',
+                        'label' => __('Labels', 'ht-contactform'),
+                        'info' => __('Select labels to apply to the card.', 'ht-contactform'),
+                        'type' => 'multiselect',
+                        'multiple' => true,
+                        'options' => [],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'board_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'card_position',
+                        'label' => __('Card Position', 'ht-contactform'),
+                        'info' => __('Choose where the card should appear in the list.', 'ht-contactform'),
+                        'type' => 'select',
+                        'value' => 'bottom',
+                        'options' => [
+                            ['value' => 'top', 'label' => __('Top', 'ht-contactform')],
+                            ['value' => 'bottom', 'label' => __('Bottom', 'ht-contactform')],
+                        ],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'list_id',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                ]
+            ],
+            'hubspot' => [
+                'id' => 'hubspot',
+                'label' => __('HubSpot', 'ht-contactform'),
+                'value' => [
+                    'enabled' => false,
+                    'name' => '',
+                    'list_id' => '',
+                    'merge_fields' => [],
+                ],
+                'fields' => [
+                    self::$field->create([
+                        'id' => 'enabled',
+                        'label' => __('Enable HubSpot', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                        'callback' => 'rest_sanitize_boolean',
+                    ]),
+                    self::$field->create([
+                        'id' => 'name',
+                        'label' => __('Integration Name', 'ht-contactform'),
+                        'info' => __('Enter a unique name for the HubSpot integration to identify it.', 'ht-contactform'),
+                        'value' => __('HubSpot Integration Feed', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'list_id',
+                        'label' => __('Contact List (Optional)', 'ht-contactform'),
+                        'info' => __('Select a static list to add the contact to.', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        "type" => "select",
+                        "options" => [],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'merge_fields',
+                        'label' => __('Map Fields', 'ht-contactform'),
+                        'info' => __('Map your form fields to HubSpot contact properties.', 'ht-contactform'),
+                        'required' => true,
+                        "type" => "custom",
+                        "value" => [],
+                        "fields" => [
+                            self::$field->create([
+                                'id' => 'value',
+                                'placeholder' => __('Type or select smart tags.', 'ht-contactform'),
+                                'callback' => 'sanitize_text_field',
+                                'support' => ['tags'],
+                            ]),
+                        ],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ]
+                            ]
+                        ],
+                    ]),
+                ]
+            ],
+            'zohocrm' => [
+                'id' => 'zohocrm',
+                'label' => __('Zoho CRM', 'ht-contactform'),
+                'value' => [
+                    'enabled' => false,
+                    'name' => '',
+                    'module' => '',
+                    'field_mapping' => [],
+                    'update_existing' => false,
+                ],
+                'fields' => [
+                    self::$field->create([
+                        'id' => 'enabled',
+                        'label' => __('Enable Zoho CRM', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => true,
+                        'callback' => 'rest_sanitize_boolean',
+                    ]),
+                    self::$field->create([
+                        'id' => 'name',
+                        'label' => __('Integration Name', 'ht-contactform'),
+                        'info' => __('Enter a unique name for the Zoho CRM integration to identify it.', 'ht-contactform'),
+                        'value' => __('Zoho CRM Integration Feed', 'ht-contactform'),
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                    ]),
+                    self::$field->create([
+                        'id' => 'module',
+                        'label' => __('Services', 'ht-contactform'),
+                        'info' => __('Select the Zoho CRM service to create records in.', 'ht-contactform'),
+                        'type' => 'select',
+                        'options' => [],
+                        'callback' => 'sanitize_text_field',
+                        'required' => true,
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'field_mapping',
+                        'label' => __('Map Fields', 'ht-contactform'),
+                        'info' => __('Map your form fields to Zoho CRM fields.', 'ht-contactform'),
+                        'required' => true,
+                        'type' => 'custom',
+                        'value' => [],
+                        'fields' => [
+                            self::$field->create([
+                                'id' => 'value',
+                                'placeholder' => __('Type or select smart tags.', 'ht-contactform'),
+                                'callback' => 'sanitize_text_field',
+                                'support' => ['tags'],
+                            ]),
+                        ],
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'module',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                    self::$field->create([
+                        'id' => 'update_existing',
+                        'label' => __('Update Existing Records', 'ht-contactform'),
+                        'info' => __('If a record with the same email exists, update it instead of creating a new one.', 'ht-contactform'),
+                        'type' => 'switch',
+                        'value' => false,
+                        'callback' => 'rest_sanitize_boolean',
+                        'dependency' => [
+                            'relation' => 'AND',
+                            'rules' => [
+                                [
+                                    'id' => 'enabled',
+                                    'value' => true,
+                                    'compare' => '==',
+                                ],
+                                [
+                                    'id' => 'module',
+                                    'value' => '',
+                                    'compare' => '!=',
+                                ]
+                            ]
+                        ],
+                    ]),
+                ]
+            ],
         ]);
     }
 
@@ -4248,6 +5145,226 @@ class Form {
                             'id' => 'api_key',
                             'label' => __('API Key', 'ht-contactform'),
                             'info' => __('Enter your OnepageCRM API Key.', 'ht-contactform'),
+                            'callback' => 'api_key',
+                            'required' => true,
+                        ]),
+                    ]
+                ]),
+                self::$field->create([
+                    'id' => 'getresponse',
+                    'icon' => 'getresponse',
+                    'label' => __('GetResponse', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with GetResponse.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                    'options' => [
+                        self::$field->create([
+                            'id' => 'api_key',
+                            'label' => __('API Key', 'ht-contactform'),
+                            'info' => __('Enter your GetResponse API Key. You can find it in your GetResponse account settings.', 'ht-contactform'),
+                            'callback' => 'api_key',
+                            'required' => true,
+                        ]),
+                    ]
+                ]),
+                self::$field->create([
+                    'id' => 'drip',
+                    'icon' => 'drip',
+                    'label' => __('Drip', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with Drip email marketing automation.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                    'options' => [
+                        self::$field->create([
+                            'id' => 'api_key',
+                            'label' => __('API Key', 'ht-contactform'),
+                            'info' => __('Enter your Drip API Key. You can find it in your Drip account under Settings > User Settings > API Token.', 'ht-contactform'),
+                            'callback' => 'api_key',
+                            'required' => true,
+                        ]),
+                    ]
+                ]),
+                self::$field->create([
+                    'id' => 'moosend',
+                    'icon' => 'moosend',
+                    'label' => __('Moosend', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with Moosend email marketing.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                    'options' => [
+                        self::$field->create([
+                            'id' => 'api_key',
+                            'label' => __('API Key', 'ht-contactform'),
+                            'info' => __('Enter your Moosend API Key. You can find it in your Moosend account under Settings > API Key.', 'ht-contactform'),
+                            'callback' => 'api_key',
+                            'required' => true,
+                        ]),
+                    ]
+                ]),
+                self::$field->create([
+                    'id' => 'icontact',
+                    'icon' => 'icontact',
+                    'label' => __('iContact', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with iContact email marketing.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                    'options' => [
+                        self::$field->create([
+                            'id' => 'app_id',
+                            'label' => __('App ID', 'ht-contactform'),
+                            'info' => __('Enter your iContact Application ID. You can get it from the iContact API settings.', 'ht-contactform'),
+                            'callback' => 'sanitize_text_field',
+                            'required' => true,
+                        ]),
+                        self::$field->create([
+                            'id' => 'username',
+                            'label' => __('API Username', 'ht-contactform'),
+                            'info' => __('Enter your iContact API Username.', 'ht-contactform'),
+                            'callback' => 'sanitize_text_field',
+                            'required' => true,
+                        ]),
+                        self::$field->create([
+                            'id' => 'password',
+                            'label' => __('API Password', 'ht-contactform'),
+                            'info' => __('Enter your iContact API Password.', 'ht-contactform'),
+                            'callback' => 'api_key',
+                            'required' => true,
+                        ]),
+                        self::$field->create([
+                            'id' => 'account_id',
+                            'label' => __('Account ID', 'ht-contactform'),
+                            'info' => __('Enter your iContact Account ID. You can find it in your API URL.', 'ht-contactform'),
+                            'callback' => 'sanitize_text_field',
+                            'required' => true,
+                        ]),
+                        self::$field->create([
+                            'id' => 'client_folder_id',
+                            'label' => __('Client Folder ID', 'ht-contactform'),
+                            'info' => __('Enter your iContact Client Folder ID. You can find it in your API URL.', 'ht-contactform'),
+                            'callback' => 'sanitize_text_field',
+                            'required' => true,
+                        ]),
+                    ]
+                ]),
+                self::$field->create([
+                    'id' => 'mailpoet',
+                    'icon' => 'mailpoet',
+                    'label' => __('MailPoet', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with MailPoet - your local WordPress email marketing plugin. No API key required.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                ]),
+                self::$field->create([
+                    'id' => 'notion',
+                    'icon' => 'notion',
+                    'label' => __('Notion', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with Notion to add form submissions to your databases.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                    'options' => [
+                        self::$field->create([
+                            'id' => 'api_key',
+                            'label' => __('Internal Integration Token', 'ht-contactform'),
+                            'info' => __('Enter your Notion Internal Integration Token. Create an integration at notion.so/my-integrations and copy the secret.', 'ht-contactform'),
+                            'callback' => 'api_key',
+                            'required' => true,
+                        ]),
+                    ]
+                ]),
+                self::$field->create([
+                    'id' => 'trello',
+                    'icon' => 'trello',
+                    'label' => __('Trello', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with Trello to create cards from form submissions.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                    'options' => [
+                        self::$field->create([
+                            'id' => 'api_key',
+                            'label' => __('API Key', 'ht-contactform'),
+                            'info' => __('Enter your Trello API Key. Get it from trello.com/power-ups/admin', 'ht-contactform'),
+                            'callback' => 'api_key',
+                            'required' => true,
+                        ]),
+                        self::$field->create([
+                            'id' => 'api_token',
+                            'label' => __('API Token', 'ht-contactform'),
+                            'info' => __('Enter your Trello API Token. Generate it by authorizing your API key.', 'ht-contactform'),
+                            'callback' => 'api_key',
+                            'required' => true,
+                        ]),
+                    ]
+                ]),
+                self::$field->create([
+                    'id' => 'hubspot',
+                    'icon' => 'hubspot',
+                    'label' => __('HubSpot', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with HubSpot CRM to create contacts from form submissions.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                    'options' => [
+                        self::$field->create([
+                            'id' => 'access_token',
+                            'label' => __('Private App Access Token', 'ht-contactform'),
+                            'info' => __('Enter your HubSpot Private App Access Token. Create one at Settings > Integrations > Private Apps in HubSpot.', 'ht-contactform'),
+                            'callback' => 'api_key',
+                            'required' => true,
+                        ]),
+                    ]
+                ]),
+                self::$field->create([
+                    'id' => 'zohocrm',
+                    'icon' => 'zohocrm',
+                    'label' => __('Zoho CRM', 'ht-contactform'),
+                    'info' => __('This option allows you to integrate with Zoho CRM to create Leads, Contacts, and other records from form submissions.', 'ht-contactform'),
+                    'type' => 'integration',
+                    'value' => false,
+                    'callback' => 'switch',
+                    'options' => [
+                        self::$field->create([
+                            'id' => 'zohocrm_urls',
+                            'type' => 'text',
+                            'content' => [
+                                '<strong>' . __('Homepage URL:', 'ht-contactform') . '</strong> ' . home_url(),
+                                '<strong>' . __('Redirect URL:', 'ht-contactform') . '</strong> ' . admin_url('admin.php?page=htcontact-form&path=integrations&zohocrm_auth=1'),
+                            ],
+                        ]),
+                        self::$field->create([
+                            'id' => 'data_center',
+                            'label' => __('Account URL', 'ht-contactform'),
+                            'info' => __('Select your Zoho data center region.', 'ht-contactform'),
+                            'type' => 'select',
+                            'value' => 'com',
+                            'options' => [
+                                ['value' => 'com', 'label' => __('United States (zoho.com)', 'ht-contactform')],
+                                ['value' => 'eu', 'label' => __('Europe (zoho.eu)', 'ht-contactform')],
+                                ['value' => 'in', 'label' => __('India (zoho.in)', 'ht-contactform')],
+                                ['value' => 'com.au', 'label' => __('Australia (zoho.com.au)', 'ht-contactform')],
+                                ['value' => 'com.cn', 'label' => __('China (zoho.com.cn)', 'ht-contactform')],
+                                ['value' => 'jp', 'label' => __('Japan (zoho.jp)', 'ht-contactform')],
+                            ],
+                            'callback' => 'sanitize_text_field',
+                            'required' => true,
+                        ]),
+                        self::$field->create([
+                            'id' => 'client_id',
+                            'label' => __('Zoho CRM Client ID', 'ht-contactform'),
+                            'info' => __('Enter your Zoho CRM Client ID from Zoho API Console.', 'ht-contactform'),
+                            'callback' => 'sanitize_text_field',
+                            'required' => true,
+                        ]),
+                        self::$field->create([
+                            'id' => 'client_secret',
+                            'label' => __('Zoho CRM Client Secret', 'ht-contactform'),
+                            'info' => __('Enter your Zoho CRM Client Secret from Zoho API Console.', 'ht-contactform'),
                             'callback' => 'api_key',
                             'required' => true,
                         ]),

@@ -1388,6 +1388,9 @@ const HTFormFieldComponents = {
     },
 
     initInputMasks() {
+        if (typeof Inputmask !== 'function') {
+            return;
+        }
         document.querySelectorAll('.ht-form-elem-input-mask[data-mask]').forEach(input => {
             const maskFormat = input.getAttribute('data-mask');
             if (!maskFormat) return;
@@ -1399,6 +1402,9 @@ const HTFormFieldComponents = {
     },
 
     initTelFields() {
+        if (typeof window.intlTelInput !== 'function') {
+            return;
+        }
         document.querySelectorAll('.ht-form-elem-input-tel').forEach(input => {
             const config = this._getTelConfig(input);
             const iti = window.intlTelInput(input, config);
@@ -1409,6 +1415,9 @@ const HTFormFieldComponents = {
     },
 
     initCountryFields() {
+        if (typeof jQuery?.fn?.countrySelect !== 'function') {
+            return;
+        }
         document.querySelectorAll('.ht-form-elem-input-country').forEach(input => {
             const config = this._getCountryConfig(input);
             jQuery(input).countrySelect(config);
@@ -1416,6 +1425,9 @@ const HTFormFieldComponents = {
     },
 
     initDateTimeFields() {
+        if (typeof flatpickr !== 'function') {
+            return;
+        }
         document.querySelectorAll('.ht-form-elem-datetime').forEach(input => {
             const config = this._getDateTimeConfig(input);
             const fp = flatpickr(input, config);
