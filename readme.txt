@@ -3,7 +3,7 @@ Contributors: htplugins, hasthemes, tarekht, zenaulislam, aslamhasib
 Tags: contact form, form builder, forms, custom form, drag and drop
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,7 +119,7 @@ Support Genix (helpdesk tickets)
 
 == Other Projects ==
 
-🛒 **[ShopLentor (Woolentor)](https://wordpress.org/plugins/woolentor-addons/)** - WooCommerce page builder with 125+ widgets, 26 modules including Shopify-style checkout, Quick View, Wishlist, and Compare features.
+🛒 **[ShopLentor (Woolentor)](https://wordpress.org/plugins/woolentor-addons/)** - WooCommerce page builder with 125+ widgets, 36 modules including Shopify-style checkout, Quick View, Wishlist, and Compare features.
 
 🎧 **[Support Genix](https://wordpress.org/plugins/support-genix-lite/)** - AI-powered helpdesk with ticketing system, knowledge base, and 24/7 chatbot support for customer service.
 
@@ -189,6 +189,14 @@ HT Contact Form includes GDPR consent fields, hCaptcha (privacy-focused), and st
 9. Global Settings - Configure everything from one dashboard
 
 == Changelog ==
+
+= Version: 2.8.0 - Date: 28-Jan-2026 =
+* Added: Form Styler settings for Signature field (border, background, pen color, clear button styling).
+* Added: Form Styler settings for Ratings field (star colors, sizes, gap).
+* Added: Form Styler settings for File Upload field (dropzone border, background, button styling).
+* Added: Form Styler settings for Section Break field (heading color/size/weight, divider styling).
+* Added: Form Styler settings for NPS field (number colors, backgrounds, size, radius).
+* Fixed: Duplicate Smart Tags button appearing in field settings.
 
 = Version: 2.7.0 - Date: 18-Jan-2026 =
 * Added: GetResponse Integration - Email marketing with campaigns and custom fields support.

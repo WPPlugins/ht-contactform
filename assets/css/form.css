@@ -157,11 +157,44 @@
     --ht-date-time-selected-color: var(--white);
 
     /* Ratings */
-    --ht-ratings-size: 20px;
-    --ht-ratings-size-sm: 16px;
-    --ht-ratings-size-lg: 24px;
-    --ht-ratings-color: #ced4da;
-    --ht-ratings-color-active: #fab005;
+    --ht-ratings-size: 24px;
+    --ht-ratings-size-sm: 20px;
+    --ht-ratings-size-lg: 28px;
+    --ht-ratings-color: #d1d5db;
+    --ht-ratings-color-active: #fbbf24;
+    --ht-ratings-gap: 4px;
+
+    /* Signature */
+    --ht-signature-border-color: #dddddd;
+    --ht-signature-bg-color: var(--white);
+    --ht-signature-pen-color: var(--black);
+    --ht-signature-clear-btn-color: var(--white);
+    --ht-signature-clear-btn-bg: #ef4444;
+    --ht-signature-radius: 4px;
+
+    /* File Upload */
+    --ht-file-upload-border-color: #dddddd;
+    --ht-file-upload-border-style: dashed;
+    --ht-file-upload-bg-color: #f9fafb;
+    --ht-file-upload-btn-color: var(--white);
+    --ht-file-upload-btn-bg: var(--ht-primary);
+    --ht-file-upload-radius: 4px;
+
+    /* Section Break */
+    --ht-section-break-heading-color: #111827;
+    --ht-section-break-heading-fz: 18px;
+    --ht-section-break-heading-fw: 600;
+    --ht-section-break-divider-color: #e5e7eb;
+    --ht-section-break-divider-width: 1px;
+    --ht-section-break-divider-style: solid;
+
+    /* NPS */
+    --ht-nps-color: #374151;
+    --ht-nps-color-active: var(--white);
+    --ht-nps-bg-color: #f3f4f6;
+    --ht-nps-bg-color-active: var(--ht-primary);
+    --ht-nps-fz: 14px;
+    --ht-nps-radius: 4px;
 
     /* Field Error */
     --ht-field-error-color: #ef4444;
@@ -1455,9 +1488,17 @@ only screen and (min-resolution: 2dppx) {
 }
 
 .ht-form-elem .ht-form-elem-file-upload .filepond--panel-root {
-    background-color: var(--ht-field-bg-color);
-    border: var(--ht-field-border-width) var(--ht-field-border-style) var(--ht-field-border-color);
-    border-radius: var(--ht-field-radius);
+    background-color: var(--ht-file-upload-bg-color);
+    border: 1px var(--ht-file-upload-border-style) var(--ht-file-upload-border-color);
+    border-radius: var(--ht-file-upload-radius);
+}
+
+.ht-form-elem .ht-form-elem-file-upload .filepond--label-action {
+    color: var(--ht-file-upload-btn-color);
+    background-color: var(--ht-file-upload-btn-bg);
+    padding: 6px 12px;
+    border-radius: var(--ht-file-upload-radius);
+    text-decoration: none;
 }
 
 span.filepond-extra-info {
@@ -1478,9 +1519,17 @@ span.filepond-extra-info {
 }
 
 .ht-form-elem .ht-form-elem-image-upload .filepond--panel-root {
-    background-color: var(--ht-field-bg-color);
-    border: var(--ht-field-border-width) var(--ht-field-border-style) var(--ht-field-border-color);
-    border-radius: var(--ht-field-radius);
+    background-color: var(--ht-file-upload-bg-color);
+    border: 1px var(--ht-file-upload-border-style) var(--ht-file-upload-border-color);
+    border-radius: var(--ht-file-upload-radius);
+}
+
+.ht-form-elem .ht-form-elem-image-upload .filepond--label-action {
+    color: var(--ht-file-upload-btn-color);
+    background-color: var(--ht-file-upload-btn-bg);
+    padding: 6px 12px;
+    border-radius: var(--ht-file-upload-radius);
+    text-decoration: none;
 }
 
 /* Ratings */
@@ -1488,7 +1537,7 @@ span.filepond-extra-info {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 2px;
+    gap: var(--ht-ratings-gap);
 }
 
 .ht-form-elem .ht-form-elem-ratings label {
@@ -1819,11 +1868,11 @@ span.filepond-extra-info {
 }
 
 .ht-form-section-break-heading {
-    font-size: 1.25em;
-    font-weight: 600;
+    font-size: var(--ht-section-break-heading-fz);
+    font-weight: var(--ht-section-break-heading-fw);
+    color: var(--ht-section-break-heading-color);
     margin: 0 0 8px 0;
     padding: 0;
-    color: inherit;
 }
 
 .ht-form-section-break-description {
@@ -1840,6 +1889,8 @@ span.filepond-extra-info {
 .ht-form-section-break-divider {
     margin: 0;
     padding: 0;
+    border: none;
+    border-top: var(--ht-section-break-divider-width) var(--ht-section-break-divider-style) var(--ht-section-break-divider-color);
 }
 
 /* Section Break Alignment */
@@ -1993,10 +2044,10 @@ input[type="color"].ht-form-elem-color-input::-moz-color-swatch {
     height: 40px;
     flex: 1;
     border: 2px solid #dee2e6;
-    border-radius: 4px;
+    border-radius: var(--ht-nps-radius);
     cursor: pointer;
     transition: all 0.2s ease;
-    background: #fff;
+    background: var(--ht-nps-bg-color);
 }
 
 .ht-form-elem-nps-option:hover {
@@ -2005,8 +2056,12 @@ input[type="color"].ht-form-elem-color-input::-moz-color-swatch {
 }
 
 .ht-form-elem-nps-option:has(input[type="radio"]:checked) {
-    border-color: #868e96;
-    background: #dee2e6;
+    border-color: var(--ht-nps-bg-color-active);
+    background: var(--ht-nps-bg-color-active);
+}
+
+.ht-form-elem-nps-option:has(input[type="radio"]:checked) .ht-form-elem-nps-value {
+    color: var(--ht-nps-color-active);
 }
 
 .ht-form-elem-nps-option input[type="radio"] {
@@ -2064,8 +2119,8 @@ input[type="color"].ht-form-elem-color-input::-moz-color-swatch {
 }
 
 .ht-form-elem-nps-value {
-    font-size: 0.9em;
-    color: #495057;
+    font-size: var(--ht-nps-fz);
+    color: var(--ht-nps-color);
 }
 
 /* Responsive NPS */
@@ -2166,8 +2221,9 @@ input[type="color"].ht-form-elem-color-input::-moz-color-swatch {
 }
 
 .ht-form-elem-signature-canvas-wrapper {
-    border: 1px solid #ced4da;
-    border-radius: 4px;
+    border: 1px solid var(--ht-signature-border-color);
+    border-radius: var(--ht-signature-radius);
+    background-color: var(--ht-signature-bg-color);
     overflow: hidden;
 }
 
@@ -2181,18 +2237,16 @@ input[type="color"].ht-form-elem-color-input::-moz-color-swatch {
     margin-top: 8px;
     padding: 8px 16px;
     font-size: 14px;
-    color: #495057;
-    background-color: #f8f9fa;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
+    color: var(--ht-signature-clear-btn-color);
+    background-color: var(--ht-signature-clear-btn-bg);
+    border: none;
+    border-radius: var(--ht-signature-radius);
     cursor: pointer;
-    transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+    transition: background-color 0.15s ease-in-out, opacity 0.15s ease-in-out;
 }
 
 .ht-form-elem-signature-clear:hover {
-    background-color: #e9ecef;
-    border-color: #adb5bd;
-    color: #495057;
+    opacity: 0.9;
 }
 
 .ht-form-elem-signature-clear:focus {

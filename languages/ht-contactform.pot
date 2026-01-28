@@ -1,8 +1,8 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Form 7 Widget For Elementor Page Builder & "
-"Gutenberg Blocks\n"
+"Project-Id-Version: HT Contact Form – Drag & Drop Form Builder for "
+"WordPress\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-01-19 03:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"

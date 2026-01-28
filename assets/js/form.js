@@ -539,8 +539,16 @@ const HTFormEventHandlers = {
                 const clearBtn = container.querySelector('.ht-form-elem-signature-clear');
                 if (!canvas || !hiddenInput) return;
 
-                const penColor = container.dataset.penColor || '#000000';
-                const backgroundColor = container.dataset.backgroundColor || '#ffffff';
+                // Get the form element to read CSS variables from styler
+                const formElem = container.closest('.ht-form-elem');
+                const computedStyle = formElem ? getComputedStyle(formElem) : null;
+
+                // Check for styler CSS variable first, then fall back to data attribute
+                const stylerPenColor = computedStyle ? computedStyle.getPropertyValue('--ht-signature-pen-color').trim() : '';
+                const stylerBgColor = computedStyle ? computedStyle.getPropertyValue('--ht-signature-bg-color').trim() : '';
+
+                const penColor = stylerPenColor || container.dataset.penColor || '#000000';
+                const backgroundColor = stylerBgColor || container.dataset.backgroundColor || '#ffffff';
                 const penWidth = parseFloat(container.dataset.penWidth) || 2;
 
                 const signaturePad = new SignaturePad(canvas, {
