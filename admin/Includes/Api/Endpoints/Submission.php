@@ -7,6 +7,7 @@ use HTContactFormAdmin\Includes\Models\Entries;
 use HTContactFormAdmin\Includes\Services\Helper;
 use HTContactFormAdmin\Includes\Services\Mailer;
 use HTContactFormAdmin\Includes\Services\Webhook;
+use HTContactForm\Services\FileManager;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
@@ -209,7 +210,8 @@ class Submission {
                 unset($form_data[$captcha_field['name']]);
             }
 
-            // Sanitize Form Data
+            // Sanitize Form Data (raw values are kept for conditional logic in validate_data)
+            $raw_form_data = $form_data;
             $form_data = $this->sanitize_data($form_id, $form_data, $form['fields']);
 
             // Validate form data
@@ -230,7 +232,7 @@ class Submission {
                 return $form;
             }
             // Basic validation
-            $errors = $this->validate_data($form_data, $form);
+            $errors = $this->validate_data($form_data, $form, $raw_form_data);
             
             if (!empty($errors)) {
                 return new WP_Error(
@@ -804,19 +806,32 @@ class Submission {
      * 
      * @param array $form_data Submitted form data
      * @param array $form Form configuration
+     * @param array|null $raw_data Submitted data before sanitize_data(), used for conditional logic
      * @return array Array of validation errors (field_name => error_message)
      */
-    public function validate_data($form_data, $form) {
+    public function validate_data($form_data, $form, $raw_data = null) {
         $errors = [];
         $fields = $form['fields'] ?? [];
+        // Conditions are evaluated on the values the browser saw, before sanitize_data()
+        $condition_data = is_array($raw_data) ? $raw_data : $form_data;
+        $known_names = array_values(array_filter(array_map(function ($f) { return $f['settings']['name_attribute'] ?? ''; }, $fields)));
         
         foreach ($fields as $field) {
             $field_name = $field['settings']['name_attribute'] ?? '';
             $field_label = $field['settings']['label'] ?? $field_name;
             $is_required = !empty($field['settings']['required']);
+
+            // Upload limits apply whether or not the field is required or hidden
+            if (in_array($field['type'], ['file_upload', 'image_upload'], true) && !empty($form_data[$field_name])) {
+                $file_error = $this->validate_files($form_data[$field_name], $field, $form_data['ht_form_draft_key'] ?? null);
+                if ($file_error) {
+                    $errors[$field_name] = $file_error;
+                    continue;
+                }
+            }
             
-            // Skip if field is not required
-            if (!$is_required) {
+            // Skip if field is not required, or hidden by conditional logic (same rules as form.js)
+            if (!$is_required || $this->is_hidden_by_condition($field, $condition_data, $known_names)) {
                 continue;
             }
 
@@ -941,6 +956,133 @@ class Submission {
     }
 
     /**
+     * Whether a field's conditional logic hides it for the submitted values.
+     * Mirrors HTFormConditionalLogic in assets/js/form.js.
+     *
+     * @param array $field       Field config
+     * @param array $data        Submitted values as the browser had them (before sanitize_data)
+     * @param array $known_names name_attribute of every field in the form
+     * @return bool
+     */
+    private function is_hidden_by_condition($field, $data, $known_names) {
+        $settings = $field['settings'] ?? [];
+        $conditions = $settings['conditional_logic'] ?? [];
+        if (empty($settings['enable_condition']) || !is_array($conditions) || empty($conditions)) {
+            return false;
+        }
+
+        // JS unary plus: '' is 0, non-numeric is NaN (every comparison with NaN is false)
+        $num = function ($v) {
+            $v = trim($v);
+            return $v === '' ? 0.0 : (is_numeric($v) ? (float) $v : NAN);
+        };
+
+        $results = array_map(function ($condition) use ($data, $known_names, $num) {
+            $name = (string) ($condition['field'] ?? '');
+            // Sub-parts of name/address fields are addressed as "field[part]"
+            $key = $name;
+            $part = null;
+            if (preg_match('/^([^\[\]]+)\[([^\[\]]+)\]$/', $name, $m)) {
+                [, $key, $part] = $m;
+            }
+            // form.js finds no input for a missing (e.g. deleted) trigger field: condition false
+            if ($key === '' || !in_array($key, $known_names, true)) {
+                return false;
+            }
+            // Unchecked radios/checkboxes are not submitted; form.js sees them as ''
+            $actual = $data[$key] ?? '';
+            if ($part !== null) {
+                $actual = is_array($actual) ? ($actual[$part] ?? '') : '';
+            }
+            if (is_array($actual)) {
+                // Grouped values (whole name/address, repeater rows) have no single input in form.js
+                if (array_values($actual) !== $actual || array_filter($actual, 'is_array')) {
+                    return false;
+                }
+                $actual = implode(', ', array_map('strval', $actual));
+            }
+            $actual = (string) $actual;
+            $expected = (string) ($condition['value'] ?? '');
+
+            switch ($condition['operator'] ?? '') {
+                case 'is':
+                case '==':
+                    return $actual === $expected;
+                case 'is_not':
+                case '!=':
+                    return $actual !== $expected;
+                case 'contains':
+                    return strpos($actual, $expected) !== false;
+                case 'does_not_contain':
+                case 'doNotContains':
+                    return strpos($actual, $expected) === false;
+                case 'greater_than':
+                case '>':
+                    return $num($actual) > $num($expected);
+                case 'less_than':
+                case '<':
+                    return $num($actual) < $num($expected);
+                case '>=':
+                    return $num($actual) >= $num($expected);
+                case '<=':
+                    return $num($actual) <= $num($expected);
+                case 'startsWith':
+                    return strpos($actual, $expected) === 0;
+                case 'endsWith':
+                    return $expected === '' || substr($actual, -strlen($expected)) === $expected;
+                case 'test_regex':
+                    // JS regex syntax; \x01 delimiter so "/" needs no escaping. Invalid pattern = no match, as in form.js
+                    return @preg_match("\x01{$expected}\x01u", $actual) === 1;
+                default:
+                    return false;
+            }
+        }, $conditions);
+
+        // Anything but 'any' matches all, as in form.js
+        $visible = ($settings['conditional_match'] ?? 'all') === 'any'
+            ? in_array(true, $results, true)
+            : !in_array(false, $results, true);
+
+        return !$visible;
+    }
+
+    /**
+     * Check submitted files against the limits of their upload field
+     *
+     * The upload handler checks each file too, but a file ID can be submitted
+     * to a different field than the one it was uploaded for.
+     *
+     * @param array|string $files     Submitted file values
+     * @param array        $field     Upload field config
+     * @param string|null  $draft_key Draft key for resumed forms
+     * @return string Error message, or empty string if all files are allowed
+     */
+    private function validate_files($files, $field, $draft_key) {
+        $files = array_filter((array) $files);
+        $settings = $field['settings'];
+
+        $max_files = absint($settings['max_files'] ?? 0);
+        if ($max_files && count($files) > $max_files) {
+            return !empty($settings['max_files_message'])
+                ? $settings['max_files_message']
+                : __('Too many files.', 'ht-contactform');
+        }
+
+        $upload_dir = wp_upload_dir();
+        foreach ($files as $file_value) {
+            $file_name = sanitize_file_name($this->extract_filename($file_value));
+            $source_path = $this->find_file_source($file_name, $draft_key, $upload_dir);
+            if ($source_path) {
+                $error = FileManager::get_instance()->validate_for_field($source_path, $file_name, $field);
+                if ($error) {
+                    return $error;
+                }
+            }
+        }
+        return '';
+    }
+
+    /**
      * Handle file uploads
      *
      * @param array $form_data Form data
@@ -1006,7 +1148,7 @@ class Submission {
      */
     private function find_file_source($file_name, $draft_key, $upload_dir) {
         // First check temp folder (new uploads)
-        $temp_path = $upload_dir['basedir'] . '/ht_form/temp/' . $file_name;
+        $temp_path = FileManager::get_instance()->get_temp_path($file_name);
         if (file_exists($temp_path)) {
             return $temp_path;
         }
@@ -1078,8 +1220,7 @@ class Submission {
      * @deprecated Use upload_file_from_path instead
      */
     public function upload_file($file_name, $destination) {
-        $upload_dir = wp_upload_dir();
-        $temp_file = $upload_dir['basedir'] . '/ht_form/temp/' . $file_name;
+        $temp_file = FileManager::get_instance()->get_temp_path($file_name);
         return $this->upload_file_from_path($temp_file, $file_name, $destination);
     }
 
